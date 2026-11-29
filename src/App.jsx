@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { loadStripe } from '@stripe/stripe-js';
 import Aurora from './blocks/Backgrounds/Aurora/Aurora';
-import { ParallaxHeroImages } from './components/ui/parallax-hero-images';
 import './App.css';
 
 const releaseNotesRoute = '#releases';
@@ -11,7 +11,21 @@ const privacyRoute = '#privacy';
 const termsRoute = '#terms';
 const supportEmail = 'support@euterpeapp.com';
 const publisherName = 'Euterpe Project';
-const heroImages = ['/EuterpeHero1.png', '/EuterpeHero2.png', '/EuterpeHero3.png'];
+// Display price only. Checkout charges whatever Stripe price STRIPE_PRICE_ID points to.
+const price = '$1.99';
+// Screenshots are rendered from the real app at 1x/2x/3x (see promo/site-screenshots in the app repo)
+// so the browser can pick a sharp file for any screen density and for the full-size viewer.
+const heroImages = [
+  { name: 'now-playing', alt: 'Now Playing: playlists, cover art, playback controls and track search' },
+  { name: 'lyrics', alt: 'Lyrics view, with lyrics saved for offline listening' },
+  { name: 'downloader', alt: 'Downloader: paste a link and choose MP3 or original audio' }
+];
+const screenshotWidth = 1002;
+const screenshotHeight = 582;
+const screenshotSrc = (name) => `/screenshots/${name}.webp`;
+const screenshotSrcSet = (name) =>
+  `/screenshots/${name}.webp ${screenshotWidth}w, /screenshots/${name}@2x.webp ${screenshotWidth * 2}w, ` +
+  `/screenshots/${name}@3x.webp ${screenshotWidth * 3}w`;
 const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
 
@@ -25,188 +39,125 @@ const heroBenefits = [
 const whyCards = [
   {
     icon: 'shield',
-    title: 'Pay once, own it for life',
-    description: 'One purchase unlocks Euterpe permanently with no time limit.'
-  },
-  {
-    icon: 'bolt',
-    title: 'No subscriptions',
-    description: 'No recurring fees, renewals, or monthly plans.'
+    title: 'Pay once, keep it',
+    description: `${price} one time. No subscription, no renewals, no upsells.`
   },
   {
     icon: 'library',
-    title: 'Local-first and offline ready',
-    description: 'Your library stays on your device and keeps playing without internet.'
+    title: 'Your files, your drive',
+    description: 'Euterpe plays the music in your own folders and keeps working offline.'
   },
   {
-    icon: 'download',
-    title: 'Integrated downloader',
-    description: 'Download single tracks, playlists, and mixes directly inside Euterpe.'
+    icon: 'bolt',
+    title: 'No account, no ads',
+    description: 'Nothing to sign up for and no analytics. It only goes online to look up lyrics and run your downloads.'
   },
   {
     icon: 'playlist',
-    title: 'Easy library onboarding',
-    description: 'Add an existing music folder and start listening right away.'
-  },
-  {
-    icon: 'queue',
-    title: 'Keyboard-first workflow',
-    description: 'Core actions are optimized for fast shortcut-driven control.'
+    title: 'Ready in a minute',
+    description: 'Add a music folder and it becomes a playlist. Your existing collection is ready to play.'
   }
 ];
 
-const workflow = [
+// The three showcase rows reuse the hero screenshots (index into heroImages).
+const featureRows = [
   {
-    step: '1',
-    title: 'Local Library',
-    description: 'Import tracks and keep your collection organized on disk.',
-    icon: 'library'
+    image: 0,
+    eyebrow: 'Playlists',
+    title: 'Playlists that keep up with you',
+    description:
+      'Every folder you add becomes a playlist. Drag to reorder, move songs between playlists, copy and paste with Ctrl+C and Ctrl+V, and undo with Ctrl+Z.',
+    points: [
+      'Shuffle remembers its history, so Previous really goes back',
+      'Sort A-Z, Z-A, oldest or newest, and search one playlist or all of them',
+      'Refresh picks up new files without losing your custom order'
+    ]
   },
   {
-    step: '2',
-    title: 'Queue and Play',
-    description: 'Search, reorder, and resume your queue without breaking the flow.',
-    icon: 'queue'
+    image: 1,
+    eyebrow: 'Lyrics',
+    title: 'Lyrics that stay with your music',
+    description:
+      'Euterpe finds lyrics for the song that is playing and saves them, so they are there next time, even offline.',
+    points: [
+      'Checks more than one lyrics source for a better match',
+      'Search inside the lyrics with Ctrl+F and adjust the text size',
+      'Override the artist name when a lookup misses'
+    ]
   },
   {
-    step: '3',
-    title: 'Downloads',
-    description: 'Add new audio in the background while playback stays smooth.',
-    icon: 'download'
+    image: 2,
+    eyebrow: 'Downloader',
+    title: 'Add new music without leaving the app',
+    description:
+      'Paste a link to a song or a whole playlist, choose MP3 or the original audio, and pick the folder it goes to.',
+    points: [
+      'Paste several links at once',
+      'See progress for every file while you keep listening',
+      'Save straight into a playlist folder'
+    ]
   }
 ];
 
-const features = [
-  {
-    title: 'Cookie-assisted downloads',
-    description: 'Import cookies for sources that are harder to fetch with default requests.',
-    icon: 'download'
-  },
-  {
-    title: 'MP3 or original audio output',
-    description: 'Choose converted MP3 output or keep the original source format.',
-    icon: 'tag'
-  },
-  {
-    title: 'Intelligent lyrics fallback',
-    description: 'Lyrics lookup automatically falls back across providers for better matches.',
-    icon: 'search'
-  },
-  {
-    title: 'Offline lyrics cache',
-    description: 'After first fetch, lyrics stay available offline for future listening.',
-    icon: 'library'
-  },
-  {
-    title: 'Powerful track manipulation',
-    description: 'Use drag reorder, multi-select copy and paste, cross-playlist moves, and undo.',
-    icon: 'queue'
-  },
-  {
-    title: 'Flexible deletion controls',
-    description: 'Remove tracks from Euterpe only, or delete selected tracks from disk.',
-    icon: 'shield'
-  },
-  {
-    title: 'Fast sorting options',
-    description: 'Switch between A-Z, Z-A, oldest, newest, or default order per workflow.',
-    icon: 'playlist'
-  },
-  {
-    title: 'Search where you need it',
-    description: 'Search the current playlist or run broader searches across your library.',
-    icon: 'search'
-  },
-  {
-    title: 'Refresh with order preserved',
-    description: 'Detect new files in folder playlists while preserving your custom track order.',
-    icon: 'monitor'
-  }
+const keyboardShortcuts = [
+  { label: 'Play / pause', keys: ['Space'] },
+  { label: 'Next song', keys: ['Shift', 'S'] },
+  { label: 'Previous song', keys: ['Shift', 'A'] },
+  { label: 'Volume up / down', keys: ['Shift', 'W / Q'] },
+  { label: 'Shuffle', keys: ['Ctrl', 'Shift', 'S'] },
+  { label: 'Search', keys: ['Ctrl', 'F'] },
+  { label: 'Copy / paste songs', keys: ['Ctrl', 'C / V'] },
+  { label: 'Undo last move', keys: ['Ctrl', 'Z'] },
+  { label: 'Rename song', keys: ['F2'] }
 ];
 
 const releaseHighlights = [
-  'Modernized dark interface with responsive layout behavior',
-  'Enhanced playlist workflow with drag-and-drop reordering',
-  'Built-in downloader tab for songs, playlists, and mixes',
-  'Tray mode mini-player for compact always-on-top control',
-  'Improved release-readiness documentation for publishing'
+  'A dark, responsive interface that adapts to small windows',
+  'Folder playlists with drag-and-drop reordering and undo',
+  'Built-in downloader for songs and playlists',
+  'Lyrics view with offline saving and in-lyrics search',
+  'Tray mini-player for compact, always-available controls'
 ];
 
 const releaseSections = [
   {
-    title: 'Playback and Controls',
+    title: 'Playback and controls',
     items: [
-      'Smooth play/pause, previous, next, shuffle, and repeat controls',
-      'Seek bar supports click and drag for precise navigation',
-      'Keyboard shortcuts cover core playback and search operations'
+      'Play, pause, previous, next, shuffle, and repeat (off, all, or one song)',
+      'Click or drag the seek bar, or seek with the keyboard',
+      'Keyboard shortcuts for playback, volume, search, and editing'
     ]
   },
   {
-    title: 'Playlist Experience',
+    title: 'Playlists',
     items: [
-      'One-click playlist loading',
-      'Track sorting modes: Default, A-Z, Z-A, Recent',
-      'In-app search for faster track discovery',
-      'Drag-and-drop track ordering for custom sequence control'
+      'Add a folder and it becomes a playlist',
+      'Sort by default order, A-Z, Z-A, oldest, or newest',
+      'Search the current playlist or every playlist',
+      'Drag to reorder, move songs between playlists, and undo with Ctrl+Z'
     ]
   },
   {
     title: 'Downloader',
     items: [
-      'URL download support for single items and larger lists',
-      'Output options for MP3 or original audio',
-      'Cookie support from file and pasted Netscape-format text'
+      'Download single songs or whole playlists from a link',
+      'Save as MP3 or keep the original audio',
+      'For sites that need you to be signed in, add your browser cookies under Advanced'
     ]
   },
   {
-    title: 'Build and Distribution',
+    title: 'Good to know',
     items: [
-      'Verified Windows executable build flow via build_exe.py',
-      'Added LICENSE, CONTRIBUTING, CHANGELOG, and publication hygiene files'
-    ]
-  },
-  {
-    title: 'Packaging Notes',
-    items: [
-      'Executable output: dist/Euterpe.exe',
-      'Core Python dependencies installed through requirements.txt',
-      'FFmpeg recommended for normalization and MP3 conversion behavior'
-    ]
-  },
-  {
-    title: 'Known Considerations',
-    items: [
-      'Some sources may require fresh cookies for downloader success',
-      'FFmpeg must be installed and available on PATH for certain audio operations'
-    ]
-  },
-  {
-    title: 'Upgrade Notes',
-    items: [
-      'Existing users can keep their local settings and playlists in the .euterpe data directory',
-      'Rebuild the executable with python build_exe.py after updating source files'
+      'Saving downloads as MP3 and volume normalization need FFmpeg, a free tool, installed on your PC',
+      'Your settings and playlists are stored in the .euterpe folder in your user profile and carry over to new versions'
     ]
   }
 ];
 
-const installOptions = [
-  {
-    title: 'Option 1: Download Executable',
-    items: [
-      { label: 'Open releases', href: 'https://github.com/Daemosthene/euterpe-music-player/releases' },
-      { label: 'Download Euterpe.exe from the latest release assets', href: 'https://github.com/Daemosthene/euterpe-music-player/releases' },
-      { label: 'Run directly on Windows' }
-    ]
-  },
-  {
-    title: 'Option 2: Build from Source',
-    items: [
-      { label: 'Clone: https://github.com/Daemosthene/euterpe-music-player', href: 'https://github.com/Daemosthene/euterpe-music-player' },
-      { label: 'Install dependencies: pip install -r requirements.txt' },
-      { label: 'Run from source: python pyside6_main.py' },
-      { label: 'Build executable (optional): python build_exe.py' }
-    ]
-  }
+const installSteps = [
+  `Buy Euterpe on this site (${price}, one time). The download unlocks right after payment.`,
+  'Run Euterpe.exe. There is nothing to install.',
+  'Click Add Folder and pick a folder of music. It becomes your first playlist.'
 ];
 
 const privacySummaryCards = [
@@ -232,7 +183,7 @@ const privacySections = [
     title: 'Information we collect (website and Windows checkout)',
     items: [
       'The email address you enter at checkout so we can complete purchase and support follow-up.',
-      'Country or region for basic reporting and purchase context.',
+      'Card and billing details are entered into Stripe’s checkout and handled under Stripe’s privacy policy. We never see your full card number.',
       'Stripe session and payment status data needed to verify access.',
       'Download verification logs that help us detect abuse and troubleshoot failed access.'
     ]
@@ -277,9 +228,9 @@ const privacySections = [
 
 const termsSummaryCards = [
   {
-    eyebrow: 'Publisher',
-    title: publisherName,
-    description: 'The publisher identity is shown in the footer and policy pages for launch clarity.'
+    eyebrow: 'License',
+    title: 'One Windows PC, pay once',
+    description: `A ${price} one-time purchase. No subscription.`
   },
   {
     eyebrow: 'Refunds',
@@ -287,9 +238,9 @@ const termsSummaryCards = [
     description: 'Windows: email the support inbox with your order details. Mobile: request refunds from Google Play or the App Store.'
   },
   {
-    eyebrow: 'Release notes',
-    title: 'Visible before and after purchase',
-    description: 'Users can review version details from the checkout and success flow.'
+    eyebrow: 'Publisher',
+    title: publisherName,
+    description: `Questions about your purchase go to ${supportEmail}.`
   }
 ];
 
@@ -299,7 +250,7 @@ const termsSections = [
     items: [
       'The purchase unlocks the current Windows executable for a single Windows device license.',
       'This is a one-time purchase, not a subscription.',
-      'Release notes remain available so users can confirm what version line they are buying.'
+      'The release notes describe what each version includes.'
     ]
   },
   {
@@ -315,7 +266,7 @@ const termsSections = [
     items: [
       'Do not share the gated download link or token publicly.',
       'Keep access limited to the device covered by the purchase.',
-      'Use the product in a way that respects the download and payment checks protecting the release.'
+      'Do not try to get around the purchase or download checks.'
     ]
   },
   {
@@ -376,10 +327,11 @@ function App() {
   const [route, setRoute] = useState(getRouteFromHash());
   const [activeHeroSlide, setActiveHeroSlide] = useState(heroMiddleRepeatBlock * totalHeroSlides);
   const [isHeroDragging, setIsHeroDragging] = useState(false);
-  const [isHeroExpanded, setIsHeroExpanded] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [isHeroLoopResetting, setIsHeroLoopResetting] = useState(false);
   const [heroDragOffsetPx, setHeroDragOffsetPx] = useState(0);
   const heroViewportRef = useRef(null);
+  const heroCarouselRef = useRef(null);
   const heroDragStateRef = useRef({
     pointerId: null,
     startX: 0,
@@ -470,21 +422,20 @@ function App() {
       } else {
         shiftHeroSlide(-1);
       }
-      setIsHeroExpanded(false);
     }
 
     if (allowTapToggle && isTapGesture) {
-      const viewportRect = viewport.getBoundingClientRect();
-      const pointerEndX = dragState.lastX - viewportRect.left;
-      const pointerEndY = dragState.lastY - viewportRect.top;
-      const tappedInsideViewport =
-        pointerEndX >= 0 &&
-        pointerEndX <= viewportRect.width &&
-        pointerEndY >= 0 &&
-        pointerEndY <= viewportRect.height;
-
-      if (tappedInsideViewport) {
-        setIsHeroExpanded((current) => !current);
+      // Tapping the centred screenshot opens it full size; tapping a side one brings it to the centre.
+      const tappedSlide = document
+        .elementFromPoint(dragState.lastX, dragState.lastY)
+        ?.closest('[data-slide-index]');
+      if (tappedSlide && viewport.contains(tappedSlide)) {
+        const tappedIndex = Number(tappedSlide.dataset.slideIndex);
+        if (tappedIndex === activeHeroSlide) {
+          setLightboxIndex(normalizeHeroIndex(tappedIndex));
+        } else {
+          shiftHeroSlide(tappedIndex - activeHeroSlide);
+        }
       }
     }
 
@@ -520,6 +471,21 @@ function App() {
       event.preventDefault();
       shiftHeroSlide(-1);
     }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setLightboxIndex(normalizeHeroIndex(activeHeroSlide));
+    }
+  };
+
+  const closeLightbox = () => {
+    setLightboxIndex(null);
+    heroCarouselRef.current?.focus({ preventScroll: true });
+  };
+
+  const stepLightbox = (delta) => {
+    setLightboxIndex((current) => (current === null ? current : normalizeHeroIndex(current + delta)));
+    shiftHeroSlide(delta);
   };
 
   const handleHeroTrackTransitionEnd = () => {
@@ -547,8 +513,20 @@ function App() {
     }
   };
 
-  const heroViewportWidth = heroViewportRef.current?.clientWidth ?? 0;
-  const isNarrowHeroViewport = heroViewportWidth > 0 && heroViewportWidth <= 760;
+  const [heroViewportWidth, setHeroViewportWidth] = useState(0);
+
+  useEffect(() => {
+    const viewport = heroViewportRef.current;
+    if (!viewport || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() => setHeroViewportWidth(viewport.clientWidth));
+    observer.observe(viewport);
+    setHeroViewportWidth(viewport.clientWidth);
+    return () => observer.disconnect();
+  }, [route]);
+  // Same breakpoint as the CSS (max-width: 760px) media query, measured on the window.
+  const isNarrowHeroViewport = heroViewportWidth > 0 && typeof window !== 'undefined' && window.innerWidth <= 760;
   const heroSlideWidthPct = isNarrowHeroViewport ? 84 : 62;
   const heroSlideGapPct = isNarrowHeroViewport ? 2 : 2.5;
   const heroSlideStepPct = heroSlideWidthPct + heroSlideGapPct;
@@ -561,6 +539,10 @@ function App() {
     ? (heroDragOffsetPx / heroViewportWidth) * 100
     : 0;
   const heroCenterFloatIndex = activeHeroSlide - liveDragTranslatePct / heroSlideStepPct;
+  // Whole-pixel offsets keep the resting screenshot on the pixel grid, so it isn't resampled soft.
+  const heroTrackTransform = heroViewportWidth
+    ? `translateX(${Math.round(((baseHeroTranslatePct + liveDragTranslatePct) / 100) * heroViewportWidth)}px)`
+    : `translateX(${baseHeroTranslatePct + liveDragTranslatePct}%)`;
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -599,7 +581,8 @@ function App() {
                 <p className="eyebrow">Release notes</p>
                 <h1>Euterpe v1.0.0</h1>
                 <p>
-                  Cleaner playlist control, improved playback UX, and integrated downloading in one desktop app.
+                  The first public release of Euterpe for Windows: folder playlists, offline lyrics, and a built-in
+                  downloader in one app.
                 </p>
                 <div className="hero-actions release-actions">
                   <a className="btn btn-primary" href={checkoutRoute}>
@@ -613,14 +596,14 @@ function App() {
 
               <div className="release-hero-panel" aria-label="Release summary">
                 <div className="release-summary-card">
-                  <span>Version 1.0.0 launch line</span>
-                  <strong>Desktop-first release notes</strong>
-                  <p>Everything below is pulled from the launch prep notes and release file.</p>
+                  <span>Version</span>
+                  <strong>1.0.0</strong>
+                  <p>Everything in the first release, listed below.</p>
                 </div>
                 <div className="release-summary-card muted">
-                  <span>Target platform</span>
-                  <strong>Windows 10+ / 64-bit</strong>
-                  <p>$2.99 paywall unlocks the Windows executable.</p>
+                  <span>Requirements</span>
+                  <strong>Windows 10 or newer, 64-bit</strong>
+                  <p>{price} once. The download unlocks right after payment.</p>
                 </div>
               </div>
             </div>
@@ -660,21 +643,17 @@ function App() {
           <section className="section release-install-section">
             <div className="container">
               <div className="section-title-wrap">
-                <h2>Installation and Distribution</h2>
+                <h2>Getting started</h2>
               </div>
               <div className="install-grid">
-                {installOptions.map((option) => (
-                  <article key={option.title} className="install-card">
-                    <h3>{option.title}</h3>
-                    <ul>
-                      {option.items.map((item) => (
-                        <li key={item.label || item}>
-                          {item.href ? <a href={item.href} target="_blank" rel="noreferrer">{item.label}</a> : item.label}
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
+                <article className="install-card">
+                  <h3>Three steps</h3>
+                  <ol>
+                    {installSteps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </article>
               </div>
             </div>
           </section>
@@ -682,8 +661,8 @@ function App() {
           <section className="section release-callout-section">
             <div className="container release-callout">
               <div>
-                <p className="eyebrow">Quick thanks</p>
-                <h2>Thanks to everyone testing and iterating on Euterpe workflows and packaging quality.</h2>
+                <p className="eyebrow">Thank you</p>
+                <h2>Thanks to everyone who tested Euterpe before launch.</h2>
               </div>
               <a className="btn btn-primary" href={checkoutRoute}>
                 Download for Windows
@@ -739,7 +718,7 @@ function App() {
   if (route === 'checkout') {
     return (
       <div className="landing-page checkout-page">
-        <CheckoutHeader checkoutRoute={checkoutRoute} />
+        <CheckoutHeader />
         <CheckoutPage
           checkoutRoute={checkoutRoute}
           releaseNotesRoute={releaseNotesRoute}
@@ -794,7 +773,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Windows 10+ • 64-bit • Version 1.0.0 • $2.99 one-time unlock</p>
+              <p className="hero-meta">Windows 10+ • 64-bit • Version 1.0.0 • {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -807,8 +786,9 @@ function App() {
             </div>
 
             <div
-              className={`hero-screenshot hero-carousel${isHeroDragging ? ' is-dragging' : ''}${isHeroExpanded ? ' is-expanded' : ''}`}
-              aria-label="Euterpe interface screenshot carousel"
+              ref={heroCarouselRef}
+              className={`hero-screenshot hero-carousel${isHeroDragging ? ' is-dragging' : ''}`}
+              aria-label="Euterpe screenshots. Use the arrow keys to browse and Enter to view full size."
               role="region"
               tabIndex={0}
               onKeyDown={handleHeroKeyDown}
@@ -826,40 +806,51 @@ function App() {
                   style={{
                     '--hero-slide-width': `${heroSlideWidthPct}%`,
                     '--hero-slide-gap': `${heroSlideGapPct}%`,
-                    transform: `translateX(${baseHeroTranslatePct + liveDragTranslatePct}%)`
+                    transform: heroTrackTransform
                   }}
                   onTransitionEnd={handleHeroTrackTransitionEnd}
                 >
-                  {loopedHeroImages.map((imageSrc, index) => {
+                  {loopedHeroImages.map((image, index) => {
                     const slideDistance = index - heroCenterFloatIndex;
                     const clampedDistance = Math.max(-1.2, Math.min(1.2, slideDistance));
                     const absoluteDistance = Math.min(Math.abs(slideDistance), 1.2);
+                    const isCentred = absoluteDistance < 0.001;
                     const rotateY = clampedDistance * heroSideAngle;
                     const scale = 1 - absoluteDistance * 0.12;
                     const opacity = 1 - absoluteDistance * 0.38;
                     const blurPx = absoluteDistance * 1.2;
                     const brightness = 1 - absoluteDistance * 0.16;
-                    const depthZ = (1 - absoluteDistance) * 48;
+                    // Side slides sit behind the centre one; the centre slide stays at depth 0 so the
+                    // perspective doesn't magnify (and soften) the screenshot people are looking at.
+                    const depthZ = -absoluteDistance * 48;
                     const isActiveSlide = index === activeHeroSlide;
-                    const expandedScaleFactor = isHeroExpanded && isActiveSlide ? 1.18 : 1;
                     const zIndex = 100 - Math.round(absoluteDistance * 20);
 
                     return (
                       <div
-                        className="hero-carousel-slide"
-                        key={`${imageSrc}-${index}`}
+                        className={`hero-carousel-slide${isActiveSlide ? ' is-active' : ''}`}
+                        key={`${image.name}-${index}`}
+                        data-slide-index={index}
                         aria-hidden={!isActiveSlide}
                         style={{
-                          transform: `translateZ(${depthZ}px) rotateY(${rotateY}deg) scale(${scale * expandedScaleFactor})`,
+                          transform: isCentred
+                            ? 'none'
+                            : `translateZ(${depthZ}px) rotateY(${rotateY}deg) scale(${scale})`,
                           opacity,
-                          filter: `blur(${blurPx}px) brightness(${brightness})`,
-                          zIndex: isHeroExpanded && isActiveSlide ? 140 : zIndex
+                          filter: isCentred ? 'none' : `blur(${blurPx}px) brightness(${brightness})`,
+                          zIndex
                         }}
                       >
-                        <ParallaxHeroImages
-                          images={[imageSrc]}
-                          variant="edge-focus"
-                          imageClassName={`hero-screenshot-image${isHeroExpanded && isActiveSlide ? ' expanded' : ''}`}
+                        <img
+                          className="hero-screenshot-image"
+                          src={screenshotSrc(image.name)}
+                          srcSet={screenshotSrcSet(image.name)}
+                          sizes="(max-width: 760px) 84vw, 520px"
+                          width={screenshotWidth}
+                          height={screenshotHeight}
+                          alt={isActiveSlide ? image.alt : ''}
+                          draggable={false}
+                          decoding="async"
                         />
                       </div>
                     );
@@ -867,18 +858,108 @@ function App() {
                 </div>
               </div>
 
-              <div className="hero-carousel-dots" aria-label="Hero image selector">
-                {heroImages.map((imageSrc, index) => (
-                  <button
-                    key={`${imageSrc}-dot`}
-                    type="button"
-                    className={`hero-carousel-dot${index === normalizedActiveHeroSlide ? ' active' : ''}`}
-                    onClick={() => goToHeroSlide(index)}
-                    aria-label={`Show hero image ${index + 1}`}
-                    aria-pressed={index === normalizedActiveHeroSlide}
-                  />
-                ))}
+              <div className="hero-carousel-controls">
+                <div className="hero-carousel-dots" aria-label="Choose a screenshot">
+                  {heroImages.map((image, index) => (
+                    <button
+                      key={`${image.name}-dot`}
+                      type="button"
+                      className={`hero-carousel-dot${index === normalizedActiveHeroSlide ? ' active' : ''}`}
+                      onClick={() => goToHeroSlide(index)}
+                      aria-label={`Show screenshot ${index + 1}: ${image.alt}`}
+                      aria-pressed={index === normalizedActiveHeroSlide}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="hero-carousel-enlarge"
+                  onClick={() => setLightboxIndex(normalizedActiveHeroSlide)}
+                >
+                  <Icon name="expand" />
+                  <span>View full size</span>
+                </button>
               </div>
+            </div>
+
+            {lightboxIndex !== null ? (
+              <ScreenshotLightbox
+                images={heroImages}
+                index={lightboxIndex}
+                onClose={closeLightbox}
+                onStep={stepLightbox}
+              />
+            ) : null}
+          </div>
+        </section>
+
+        <section className="section" id="features">
+          <div className="container">
+            <div className="section-title-wrap">
+              <p className="eyebrow">Features</p>
+              <h2>Everything your library needs, nothing it doesn’t</h2>
+            </div>
+            <div className="feature-rows">
+              {featureRows.map((row) => {
+                const image = heroImages[row.image];
+                return (
+                  <article key={row.title} className="feature-row">
+                    <button
+                      type="button"
+                      className="feature-row-shot"
+                      onClick={() => {
+                        goToHeroSlide(row.image);
+                        setLightboxIndex(row.image);
+                      }}
+                      aria-label={`View full size: ${image.alt}`}
+                    >
+                      <img
+                        src={screenshotSrc(image.name)}
+                        srcSet={screenshotSrcSet(image.name)}
+                        sizes="(max-width: 900px) 92vw, 640px"
+                        width={screenshotWidth}
+                        height={screenshotHeight}
+                        alt={image.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </button>
+                    <div className="feature-row-copy">
+                      <p className="eyebrow">{row.eyebrow}</p>
+                      <h3>{row.title}</h3>
+                      <p>{row.description}</p>
+                      <ul>
+                        {row.points.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                );
+              })}
+
+              <article className="feature-row feature-row-keys">
+                <div className="shortcut-grid" aria-label="Keyboard shortcuts">
+                  {keyboardShortcuts.map((shortcut) => (
+                    <div key={shortcut.label} className="shortcut">
+                      <span>{shortcut.label}</span>
+                      <span className="shortcut-keys">
+                        {shortcut.keys.map((key) => (
+                          <kbd key={key}>{key}</kbd>
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="feature-row-copy">
+                  <p className="eyebrow">Keyboard</p>
+                  <h3>Never reach for the mouse</h3>
+                  <p>
+                    Every everyday action has a shortcut, so you can skip, search, and tidy playlists without leaving
+                    the keyboard.
+                  </p>
+                </div>
+              </article>
             </div>
           </div>
         </section>
@@ -899,50 +980,11 @@ function App() {
                 </article>
               ))}
             </div>
-            <div className="release-facts" aria-label="Launch facts">
-              <span>Windows 10+</span>
-              <span>64-bit build</span>
+            <div className="release-facts" aria-label="At a glance">
+              <span>Windows 10 or newer</span>
+              <span>64-bit</span>
               <span>Version 1.0.0</span>
-              <span>$2.99 unlock</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="workflow">
-          <div className="container">
-            <div className="section-title-wrap">
-              <h2>Core Workflows</h2>
-            </div>
-            <div className="workflow-grid">
-              {workflow.map((item) => (
-                <article key={item.step} className="workflow-card">
-                  <div className="workflow-number">{item.step}</div>
-                  <div className="workflow-icon-wrap">
-                    <Icon name={item.icon} />
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="features">
-          <div className="container">
-            <div className="section-title-wrap">
-              <h2>Features</h2>
-            </div>
-            <div className="feature-grid">
-              {features.map((feature) => (
-                <article key={feature.title} className="feature-card">
-                  <div className="feature-icon-wrap">
-                    <Icon name={feature.icon} />
-                  </div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                </article>
-              ))}
+              <span>{price} once</span>
             </div>
           </div>
         </section>
@@ -953,13 +995,9 @@ function App() {
               <h2>About Euterpe</h2>
             </div>
             <p className="about-text">
-              Euterpe is a local-first Windows music player for power users who want deterministic control over their
-              library workflow: fast indexed search, playlist-level sort modes, drag reorder, multi-select copy/paste,
-              cross-playlist moves with undo, and scoped deletion (remove from Euterpe or delete from disk). It
-              combines responsive native playback with integrated downloading (single tracks, playlists, mixes),
-              cookie-assisted retrieval for tougher sources, MP3-or-original output, and lyrics lookup with provider
-              fallback plus offline cache, so your full ingest-to-playback pipeline stays on your machine and out of
-              the browser.
+              Euterpe is a music player for people who keep their own music. Point it at a folder and it becomes a
+              playlist; everything plays from your own drive, with no account and nothing to stream. It is named after
+              the Greek muse of music, it is a one-time purchase, and an Android version is on the way.
             </p>
           </div>
         </section>
@@ -968,7 +1006,7 @@ function App() {
           <div className="container final-cta-inner">
             <div>
               <p className="eyebrow">Ready to listen</p>
-              <h2>Unlock Euterpe for Windows and keep your music workflow in one place.</h2>
+              <h2>Your whole music library, in one fast, private player.</h2>
             </div>
             <div className="final-cta-actions">
               <a className="btn btn-primary" href={checkoutRoute}>
@@ -1051,7 +1089,7 @@ function ReleaseHeader({ checkoutRoute }) {
   );
 }
 
-function CheckoutHeader({ checkoutRoute }) {
+function CheckoutHeader() {
   return (
     <header className="topbar">
       <div className="container topbar-inner topbar-checkout">
@@ -1060,8 +1098,8 @@ function CheckoutHeader({ checkoutRoute }) {
           <span>Euterpe</span>
         </a>
 
-        <a className="btn btn-top" href={checkoutRoute}>
-          Download EXE
+        <a className="btn btn-secondary" href="#top">
+          Back to home
         </a>
       </div>
     </header>
@@ -1070,7 +1108,6 @@ function CheckoutHeader({ checkoutRoute }) {
 
 function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute, supportEmail }) {
   const [email, setEmail] = useState('');
-  const [country, setCountry] = useState('United States');
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [isEmbeddedMounted, setIsEmbeddedMounted] = useState(false);
@@ -1216,10 +1253,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          email,
-          country
-        })
+        body: JSON.stringify({ email })
       });
 
       const result = await response.json();
@@ -1280,14 +1314,14 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
 
               <ul className="order-list">
                 <li>Windows EXE download</li>
-                <li>Private local-first playback workflow</li>
+                <li>Plays your own music, offline</li>
                 <li>Lifetime updates on this version line</li>
                 <li>Single Windows device license</li>
               </ul>
 
               <div className="order-total-row">
                 <span>Total (USD)</span>
-                <strong>$2.99</strong>
+                <strong>{price}</strong>
               </div>
 
               <p className="checkout-meta">No subscription. Pay once and own forever.</p>
@@ -1356,19 +1390,6 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                     />
                   </label>
 
-                  <label>
-                    Country / region
-                    <select
-                      value={country}
-                      aria-label="Country or region"
-                      onChange={(event) => setCountry(event.target.value)}
-                    >
-                      <option>United States</option>
-                      <option>Canada</option>
-                      <option>United Kingdom</option>
-                      <option>Australia</option>
-                    </select>
-                  </label>
 
                   <button
                     type="button"
@@ -1424,7 +1445,6 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
           <div className="checkout-alt-links">
             <a href="#top">Return to home</a>
             <a href={releaseNotesRoute}>View release notes</a>
-            <a href={checkoutRoute}>Stay on checkout</a>
           </div>
         </div>
       </section>
@@ -1525,27 +1545,18 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
           <a href="#features">Features</a>
           <a href="#why-euterpe">Why Euterpe</a>
           <a href="#about">About</a>
-          <a href={releaseNotesRoute}>Releases</a>
-        </div>
-
-        <div className="footer-column">
-          <h3>Resources</h3>
           <a href={releaseNotesRoute}>Release Notes</a>
-          <a href={releaseNotesRoute}>Version Details</a>
-          <a href="#about">Documentation</a>
         </div>
 
         <div className="footer-column">
           <h3>Support</h3>
           <a href={`mailto:${supportEmail}`}>Contact Support</a>
           <a href={`mailto:${supportEmail}?subject=Euterpe%20Issue`}>Report an Issue</a>
-          <a href={privacyRoute}>Privacy Policy</a>
         </div>
 
         <div className="footer-column">
           <h3>Legal</h3>
-          <a href={termsRoute}>Terms of Service</a>
-          <a href={termsRoute}>Refund Policy</a>
+          <a href={termsRoute}>Terms and Refunds</a>
           <a href={privacyRoute}>Privacy Policy</a>
         </div>
 
@@ -1561,13 +1572,85 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
       <div className="footer-legal">
         <div className="container footer-legal-inner">
           <span>© 2026 {publisherName}</span>
-          <span>Publisher: {publisherName}</span>
           <span>{supportEmail}</span>
-          <span>Built for focused listening</span>
-          <span>Privacy and terms available from the footer</span>
         </div>
       </div>
     </footer>
+  );
+}
+
+function ScreenshotLightbox({ images, index, onClose, onStep }) {
+  const closeButtonRef = useRef(null);
+  const image = images[index];
+
+  useEffect(() => {
+    closeButtonRef.current?.focus({ preventScroll: true });
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        onStep(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        onStep(-1);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, onStep]);
+
+  const handleBackdropClick = (event) => {
+    if (event.target === event.currentTarget) {
+      onClose();
+    }
+  };
+
+  // Rendered at the end of <body> so no ancestor's stacking context or transform can sit on top of it.
+  return createPortal(
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Screenshot ${index + 1} of ${images.length}`}
+      onClick={handleBackdropClick}
+    >
+      <button ref={closeButtonRef} type="button" className="lightbox-close" onClick={onClose} aria-label="Close">
+        <Icon name="close" />
+      </button>
+      <button type="button" className="lightbox-step prev" onClick={() => onStep(-1)} aria-label="Previous screenshot">
+        <Icon name="chevron-left" />
+      </button>
+      <figure className="lightbox-figure" onClick={handleBackdropClick}>
+        <img
+          key={image.name}
+          className="lightbox-image"
+          src={`/screenshots/${image.name}@2x.webp`}
+          srcSet={screenshotSrcSet(image.name)}
+          sizes="min(94vw, 141vh, 1600px)"
+          width={screenshotWidth}
+          height={screenshotHeight}
+          alt={image.alt}
+        />
+        <figcaption>
+          <span>{image.alt}</span>
+          <span className="lightbox-count">{index + 1} / {images.length}</span>
+        </figcaption>
+      </figure>
+      <button type="button" className="lightbox-step next" onClick={() => onStep(1)} aria-label="Next screenshot">
+        <Icon name="chevron-right" />
+      </button>
+    </div>,
+    document.body
   );
 }
 
@@ -1655,6 +1738,34 @@ function Icon({ name }) {
           <rect x="3" y="5" width="18" height="12" rx="2" />
           <path d="M8 21h8" />
           <path d="M12 17v4" />
+        </svg>
+      );
+    case 'expand':
+      return (
+        <svg {...common}>
+          <path d="M15 3h6v6" />
+          <path d="M9 21H3v-6" />
+          <path d="M21 3l-7 7" />
+          <path d="M3 21l7-7" />
+        </svg>
+      );
+    case 'close':
+      return (
+        <svg {...common}>
+          <path d="M6 6l12 12" />
+          <path d="M18 6L6 18" />
+        </svg>
+      );
+    case 'chevron-left':
+      return (
+        <svg {...common}>
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      );
+    case 'chevron-right':
+      return (
+        <svg {...common}>
+          <path d="M9 5l7 7-7 7" />
         </svg>
       );
     case 'tag':

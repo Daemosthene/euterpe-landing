@@ -3,6 +3,16 @@ import crypto from 'crypto';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
 
+// The current price plus any earlier ones (comma-separated in STRIPE_LEGACY_PRICE_IDS), so people who
+// bought before a price change can still verify their purchase and download.
+function acceptedPriceIds() {
+  const legacy = (process.env.STRIPE_LEGACY_PRICE_IDS || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  return new Set([process.env.STRIPE_PRICE_ID, ...legacy]);
+}
+
 function redactSessionId(sessionId) {
   if (typeof sessionId !== 'string' || sessionId.length <= 8) {
     return sessionId;
@@ -45,7 +55,7 @@ export default async function handler(req, res) {
     const session = await stripe.checkout.sessions.retrieve(sessionId);
     const lineItems = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 10 });
 
-    const matchesExpectedPrice = lineItems.data.some((item) => item.price && item.price.id === process.env.STRIPE_PRICE_ID);
+    const matchesExpectedPrice = lineItems.data.some((item) => item.price && acceptedPriceIds().has(item.price.id));
     const isPaid = session.payment_status === 'paid' && session.status === 'complete';
     const verified = Boolean(isPaid && matchesExpectedPrice);
     const tokenBundle = verified ? createDownloadToken(session.id) : null;

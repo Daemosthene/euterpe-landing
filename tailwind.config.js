@@ -41,6 +41,10 @@ export default {
       },
     },
   },
+  // The site has its own .container (App.css); Tailwind's version would override its side margins.
+  corePlugins: {
+    container: false,
+  },
   plugins: [],
 }
 
