@@ -116,7 +116,7 @@ const releaseHighlights = [
   'Folder playlists with drag-and-drop reordering and undo',
   'Built-in downloader for songs and playlists',
   'Lyrics view with offline saving and in-lyrics search',
-  'Tray mini-player for compact, always-available controls'
+  'Rename songs right in the list with F2'
 ];
 
 const releaseSections = [
@@ -148,7 +148,7 @@ const releaseSections = [
   {
     title: 'Good to know',
     items: [
-      'Saving downloads as MP3 and volume normalization need FFmpeg, a free tool, installed on your PC',
+      'Saving downloads as MP3 needs FFmpeg, a free tool, installed on your PC',
       'Your settings and playlists are stored in the .euterpe folder in your user profile and carry over to new versions'
     ]
   }
