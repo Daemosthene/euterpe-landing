@@ -217,6 +217,15 @@ const privacySections = [
     ]
   },
   {
+    title: 'Euterpe from the Microsoft Store',
+    items: [
+      'The Microsoft Store edition plays music from folders you choose. It has no lyrics lookup and no downloader, and it does not connect to the internet.',
+      'It does not collect, store, or share any personal information with us. It has no account, analytics, advertising, or tracking.',
+      'Your playlists and settings are stored in the .euterpe folder in your Windows user profile. Uninstalling the app leaves that folder in place; delete it to remove your playlists and settings too.',
+      'Purchases, refunds, and receipts are handled by Microsoft under its own privacy policy. We never see your payment details.'
+    ]
+  },
+  {
     title: 'Contact',
     items: [
       `Privacy or billing questions: ${supportEmail}`,
@@ -278,6 +287,15 @@ const termsSections = [
       `For help with the app itself, contact ${supportEmail}.`,
       'Euterpe plays music you already have. You are responsible for having the right to use the files you import. The app does not provide, sell or stream music.',
       'Updates are delivered through the app store. The Windows license and the mobile app are separate purchases.'
+    ]
+  },
+  {
+    title: 'Euterpe from the Microsoft Store',
+    items: [
+      'The Microsoft Store edition is sold by Microsoft as a one-time purchase and is installed and updated through the Store.',
+      'Refunds for Store purchases are handled by Microsoft under its refund policy.',
+      'The Store edition does not include the lyrics view or the downloader found in the Windows download sold on this site. The two are separate purchases.',
+      `For help with the app itself, contact ${supportEmail}.`
     ]
   },
   {
@@ -704,7 +722,7 @@ function App() {
         routeTitle="Terms"
         eyebrow="Terms of sale"
         title="Purchase terms, refund review, and license notes"
-        intro="These terms describe the one-time purchase, refunds, and the license for the Windows download and the iOS and Android apps."
+        intro="These terms describe the one-time purchase, refunds, and the license for the Windows download, the Microsoft Store edition, and the iOS and Android apps."
         summaryCards={termsSummaryCards}
         sections={termsSections}
         checkoutRoute={checkoutRoute}
