@@ -34,7 +34,6 @@ export default async function handler(req, res) {
 
   const body = parseBody(req.body);
   const email = typeof body.email === 'string' ? body.email.trim() : '';
-  const country = typeof body.country === 'string' ? body.country : 'Unknown';
 
   if (!email || !isValidEmailAddress(email)) {
     return res.status(400).json({ error: 'Enter a valid email address.' });
@@ -52,10 +51,7 @@ export default async function handler(req, res) {
         }
       ],
       customer_email: email,
-      return_url: `${cleanSiteUrl}/#checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      metadata: {
-        country
-      }
+      return_url: `${cleanSiteUrl}/#checkout/success?session_id={CHECKOUT_SESSION_ID}`
     });
 
     return res.status(200).json({
