@@ -12,7 +12,7 @@ const termsRoute = '#terms';
 const supportEmail = 'support@euterpeapp.com';
 const publisherName = 'Euterpe Project';
 // Display price only. Checkout charges whatever Stripe price STRIPE_PRICE_ID points to.
-const price = '$1.99';
+const price = '$4.99';
 // Screenshots are rendered from the real app at 1x/2x/3x (see promo/site-screenshots in the app repo)
 // so the browser can pick a sharp file for any screen density and for the full-size viewer.
 const heroImages = [
