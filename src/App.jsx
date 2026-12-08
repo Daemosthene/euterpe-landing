@@ -1676,6 +1676,14 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
         </div>
 
         <div className="footer-column">
+          <h3>Guides</h3>
+          <a href="/free-flac-player-windows">Free FLAC player</a>
+          <a href="/offline-music-player">Offline music player</a>
+          <a href="/folder-based-music-player">Folder-based player</a>
+          <a href="/windows-media-player-alternative">Media Player alternative</a>
+        </div>
+
+        <div className="footer-column">
           <h3>Legal</h3>
           <a href={termsRoute}>Terms and Refunds</a>
           <a href={privacyRoute}>Privacy Policy</a>
