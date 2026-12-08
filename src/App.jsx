@@ -620,7 +620,7 @@ function App() {
             <div className="container release-hero-grid">
               <div className="release-hero-copy">
                 <p className="eyebrow">Release notes</p>
-                <h1>Euterpe v1.0.0</h1>
+                <h1>Euterpe v1.1.0</h1>
                 <p>
                   The first public release of Euterpe for Windows: folder playlists, offline lyrics, and a built-in
                   downloader in one app.
@@ -638,7 +638,7 @@ function App() {
               <div className="release-hero-panel" aria-label="Release summary">
                 <div className="release-summary-card">
                   <span>Version</span>
-                  <strong>1.0.0</strong>
+                  <strong>1.1.0</strong>
                   <p>Everything in the first release, listed below.</p>
                 </div>
                 <div className="release-summary-card muted">
@@ -815,7 +815,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.0.0 • Euterpe Pro {price} once, no subscription</p>
+              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.0 • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -1065,7 +1065,7 @@ function App() {
             <div className="release-facts" aria-label="At a glance">
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
-              <span>Version 1.0.0</span>
+              <span>Version 1.1.0</span>
               <span>Free download</span>
               <span>Euterpe Pro {price} once</span>
             </div>
@@ -1673,6 +1673,14 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
           <h3>Support</h3>
           <a href={`mailto:${supportEmail}`}>Contact Support</a>
           <a href={`mailto:${supportEmail}?subject=Euterpe%20Issue`}>Report an Issue</a>
+        </div>
+
+        <div className="footer-column">
+          <h3>Guides</h3>
+          <a href="/free-flac-player-windows">Free FLAC player</a>
+          <a href="/offline-music-player">Offline music player</a>
+          <a href="/folder-based-music-player">Folder-based player</a>
+          <a href="/windows-media-player-alternative">Media Player alternative</a>
         </div>
 
         <div className="footer-column">

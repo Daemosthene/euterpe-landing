@@ -1045,7 +1045,7 @@ img {
 .footer-grid {
   padding: 34px 0;
   display: grid;
-  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)) 1.1fr;
+  grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)) 1.1fr;
   gap: 24px;
 }
 
