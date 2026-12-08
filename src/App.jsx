@@ -40,7 +40,7 @@ const whyCards = [
   {
     icon: 'shield',
     title: 'Pay once, keep it',
-    description: `${price} one time. No subscription, no renewals, no upsells.`
+    description: `${price} one time buys Euterpe Pro. No subscription, no renewals, no upsells.`
   },
   {
     icon: 'library',
@@ -155,7 +155,7 @@ const releaseSections = [
 ];
 
 const installSteps = [
-  `Buy Euterpe on this site (${price}, one time). The download unlocks right after payment.`,
+  `Buy Euterpe Pro on this site (${price}, one time). Your licence key and the download appear right after payment.`,
   'Run Euterpe.exe. There is nothing to install.',
   'Click Add Folder and pick a folder of music. It becomes your first playlist.'
 ];
@@ -239,7 +239,7 @@ const termsSummaryCards = [
   {
     eyebrow: 'License',
     title: 'One Windows PC, pay once',
-    description: `A ${price} one-time purchase. No subscription.`
+    description: `A ${price} one-time purchase of Euterpe Pro. No subscription.`
   },
   {
     eyebrow: 'Refunds',
@@ -257,7 +257,7 @@ const termsSections = [
   {
     title: 'License and purchase (Windows)',
     items: [
-      'The purchase unlocks the current Windows executable for a single Windows device license.',
+      'The purchase gives you a Euterpe Pro licence key and unlocks the current Windows executable, for a single Windows device license.',
       'This is a one-time purchase, not a subscription.',
       'The release notes describe what each version includes.'
     ]
@@ -273,7 +273,7 @@ const termsSections = [
   {
     title: 'Acceptable use (Windows download)',
     items: [
-      'Do not share the gated download link or token publicly.',
+      'Do not share the gated download link, token or your licence key publicly.',
       'Keep access limited to the device covered by the purchase.',
       'Do not try to get around the purchase or download checks.'
     ]
@@ -621,7 +621,7 @@ function App() {
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
                   <strong>Windows 10 or newer, 64-bit</strong>
-                  <p>{price} once. The download unlocks right after payment.</p>
+                  <p>{price} once buys Euterpe Pro. Your licence key and the download appear right after payment.</p>
                 </div>
               </div>
             </div>
@@ -791,7 +791,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Windows 10+ • 64-bit • Version 1.0.0 • {price} once, no subscription</p>
+              <p className="hero-meta">Windows 10+ • 64-bit • Version 1.0.0 • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -1002,7 +1002,7 @@ function App() {
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
               <span>Version 1.0.0</span>
-              <span>{price} once</span>
+              <span>Euterpe Pro {price} once</span>
             </div>
           </div>
         </section>
@@ -1015,7 +1015,7 @@ function App() {
             <p className="about-text">
               Euterpe is a music player for people who keep their own music. Point it at a folder and it becomes a
               playlist; everything plays from your own drive, with no account and nothing to stream. It is named after
-              the Greek muse of music, it is a one-time purchase, and an Android version is on the way.
+              the Greek muse of music, Euterpe Pro is a one-time purchase, and an Android version is on the way.
             </p>
           </div>
         </section>
@@ -1334,11 +1334,11 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
           <a className="checkout-back" href="#">Back to product</a>
 
           <div className="checkout-intro">
-            <h1>{isSuccessView ? 'Payment complete' : 'Complete your download'}</h1>
+            <h1>{isSuccessView ? 'Payment complete' : 'Get Euterpe Pro'}</h1>
             <p>
               {isSuccessView
                 ? 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
-                : 'Secure Stripe checkout for Euterpe on Windows.'}
+                : 'Secure Stripe checkout for Euterpe Pro on Windows.'}
             </p>
           </div>
 
@@ -1349,13 +1349,15 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
               <div className="order-product-row">
                 <img src="/EuterpeIcon.png" alt="Euterpe app icon" />
                 <div>
-                  <strong>Euterpe Desktop App</strong>
+                  <strong>Euterpe Pro</strong>
                   <p>One-time purchase</p>
                 </div>
                 <span className="order-badge">ONE-TIME</span>
               </div>
 
               <ul className="order-list">
+                <li>Euterpe Pro licence key</li>
+                <li>More formats (M4A, ALAC, Opus, WMA), equalizer, crossfade, tag editing, smart playlists and cover art</li>
                 <li>Windows EXE download</li>
                 <li>Plays your own music, offline</li>
                 <li>Lifetime updates on this version line</li>
@@ -1399,7 +1401,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                             {licenseCopied === 'copied' ? 'Copied' : licenseCopied === 'select' ? 'Selected: press Ctrl+C' : 'Copy licence key'}
                           </button>
                           <p className="checkout-disclaimer" aria-live="polite">
-                            Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed. Keep the key somewhere safe: it unlocks Pro on any PC you use.
+                            Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed. Keep the key somewhere safe: you will need it if you reinstall Euterpe.
                           </p>
                         </div>
                       ) : (
