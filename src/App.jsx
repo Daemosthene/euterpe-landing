@@ -1133,6 +1133,8 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
   const [isPaymentVerified, setIsPaymentVerified] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState('');
   const [downloadToken, setDownloadToken] = useState('');
+  const [licenseKey, setLicenseKey] = useState('');
+  const [licenseCopied, setLicenseCopied] = useState(false);
   const [verificationAttempt, setVerificationAttempt] = useState(0);
   const checkoutMountRef = useRef(null);
   const embeddedCheckoutRef = useRef(null);
@@ -1220,6 +1222,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
 
         setIsPaymentVerified(true);
         setDownloadToken(token);
+        setLicenseKey(typeof result.licenseKey === 'string' ? result.licenseKey : '');
       } catch (error) {
         if (!cancelled) {
           setIsPaymentVerified(false);
@@ -1238,6 +1241,28 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
       cancelled = true;
     };
   }, [hashQuery, isSuccessView, verificationAttempt]);
+
+  const handleCopyLicense = async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(licenseKey);
+      copied = true;
+    } catch {
+      // No clipboard permission (or an older browser): copy the selected text the old way.
+      const box = document.getElementById('license-key');
+      if (box) {
+        box.focus();
+        box.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+      }
+    }
+    setLicenseCopied(copied ? 'copied' : 'select');
+    setTimeout(() => setLicenseCopied(false), 4000);
+  };
 
   const handleRetryVerification = () => {
     if (isVerifyingPayment) {
@@ -1312,7 +1337,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
             <h1>{isSuccessView ? 'Payment complete' : 'Complete your download'}</h1>
             <p>
               {isSuccessView
-                ? 'Verify your payment and download Euterpe for Windows.'
+                ? 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
                 : 'Secure Stripe checkout for Euterpe on Windows.'}
             </p>
           </div>
@@ -1347,7 +1372,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
 
             <article className="checkout-card payment-card" aria-label="Payment details">
               <div className="payment-card-head">
-                <h2>{isSuccessView ? 'Download access' : 'Checkout'}</h2>
+                <h2>{isSuccessView ? 'Licence and download' : 'Checkout'}</h2>
                 <span>{isSuccessView ? 'Verified by server' : 'Stripe embedded checkout'}</span>
               </div>
 
@@ -1364,8 +1389,24 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                   {isPaymentVerified ? (
                     <>
                       <p className="checkout-disclaimer">
-                        Payment verified. Your download button is now unlocked.
+                        Payment verified. Thank you!
                       </p>
+                      {licenseKey ? (
+                        <div className="license-block">
+                          <label htmlFor="license-key">Your Euterpe Pro licence key</label>
+                          <textarea id="license-key" className="license-key" readOnly rows={4} value={licenseKey} spellCheck={false} onFocus={(event) => event.target.select()} />
+                          <button type="button" className="btn btn-primary checkout-submit" onClick={handleCopyLicense}>
+                            {licenseCopied === 'copied' ? 'Copied' : licenseCopied === 'select' ? 'Selected: press Ctrl+C' : 'Copy licence key'}
+                          </button>
+                          <p className="checkout-disclaimer" aria-live="polite">
+                            Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed. Keep the key somewhere safe: it unlocks Pro on any PC you use.
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="checkout-placeholder-note">
+                          Your licence key couldn't be shown here. Email {supportEmail} with your checkout email address and we'll send it.
+                        </p>
+                      )}
                       <div className="checkout-flow-links" aria-label="Release and support links">
                         <a href={releaseNotesRoute}>View release notes</a>
                         <a href={privacyRoute}>Privacy policy</a>
@@ -1373,10 +1414,10 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                         <a href={`mailto:${supportEmail}`}>Contact support</a>
                       </div>
                       <a
-                        className="btn btn-primary checkout-submit"
+                        className={`btn ${licenseKey ? 'btn-secondary' : 'btn-primary'} checkout-submit`}
                         href={`/api/download?token=${encodeURIComponent(downloadToken)}`}
                       >
-                        Download Euterpe.exe
+                        {licenseKey ? 'Or download Euterpe.exe' : 'Download Euterpe.exe'}
                       </a>
                     </>
                   ) : (

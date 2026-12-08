@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import crypto from 'crypto';
+import { licenseConfigured, licenseForSession } from './_license.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
 
@@ -59,6 +60,17 @@ export default async function handler(req, res) {
     const isPaid = session.payment_status === 'paid' && session.status === 'complete';
     const verified = Boolean(isPaid && matchesExpectedPrice);
     const tokenBundle = verified ? createDownloadToken(session.id) : null;
+    let licenseKey = null;
+    if (verified && licenseConfigured()) {
+      try {
+        licenseKey = licenseForSession(session);
+      } catch (error) {
+        console.error('license.sign.failed', {
+          sessionId: redactSessionId(session.id),
+          message: error instanceof Error ? error.message : 'Unknown licence error.'
+        });
+      }
+    }
 
     if (!verified) {
       console.warn('checkout.session.verify.unverified', {
@@ -75,6 +87,7 @@ export default async function handler(req, res) {
       paymentStatus: session.payment_status,
       downloadToken: tokenBundle ? tokenBundle.token : null,
       downloadTokenExpiresAt: tokenBundle ? tokenBundle.expiresAt : null,
+      licenseKey,
       message: verified ? 'Payment verified.' : 'Payment is not completed for this checkout session.'
     });
   } catch (error) {
