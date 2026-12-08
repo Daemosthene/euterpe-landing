@@ -13,6 +13,9 @@ const supportEmail = 'support@euterpeapp.com';
 const publisherName = 'Euterpe Project';
 // Display price only. Checkout charges whatever Stripe price STRIPE_PRICE_ID points to.
 const price = '$4.99';
+// Free download of the same exe; a Pro licence key unlocks Pro in it (see api/download.js).
+const freeDownloadHref = '/api/download';
+const pricingRoute = '#pricing';
 // Screenshots are rendered from the real app at 1x/2x/3x (see promo/site-screenshots in the app repo)
 // so the browser can pick a sharp file for any screen density and for the full-size viewer.
 const heroImages = [
@@ -39,8 +42,8 @@ const heroBenefits = [
 const whyCards = [
   {
     icon: 'shield',
-    title: 'Pay once, keep it',
-    description: `${price} one time buys Euterpe Pro. No subscription, no renewals, no upsells.`
+    title: 'Free to download',
+    description: `Download Euterpe free, with no card and no sign-up. Euterpe Pro is ${price} once if you want more. No subscription.`
   },
   {
     icon: 'library',
@@ -99,6 +102,24 @@ const featureRows = [
   }
 ];
 
+const freeFeatures = [
+  'Folder playlists with drag-and-drop, sorting, search and undo',
+  'Lyrics view with offline saving',
+  'Built-in downloader for songs and playlists',
+  'Plays MP3, FLAC, OGG and WAV',
+  'Keyboard shortcuts for everything',
+  'No time limit, no ads, no account'
+];
+
+const proFeatures = [
+  'M4A/AAC, Apple Lossless (ALAC), Opus and WMA',
+  'Gapless playback, crossfade and a 10-band equalizer',
+  'Mini player that stays on top',
+  'Six themes and accent colours, including one taken from the cover art',
+  'Smart playlists and listening stats',
+  'Tag editing, rename from tags and a cover art generator'
+];
+
 const keyboardShortcuts = [
   { label: 'Play / pause', keys: ['Space'] },
   { label: 'Next song', keys: ['Shift', 'S'] },
@@ -155,9 +176,10 @@ const releaseSections = [
 ];
 
 const installSteps = [
-  `Buy Euterpe Pro on this site (${price}, one time). Your licence key and the download appear right after payment.`,
+  'Download Euterpe.exe from this site. It is free: no payment and no account.',
   'Run Euterpe.exe. There is nothing to install.',
-  'Click Add Folder and pick a folder of music. It becomes your first playlist.'
+  'Click Add Folder and pick a folder of music. It becomes your first playlist.',
+  `Optional: buy Euterpe Pro (${price}, one time), then click Upgrade to Pro in the app and paste your licence key.`
 ];
 
 const privacySummaryCards = [
@@ -184,22 +206,22 @@ const privacySections = [
     items: [
       'The email address you enter at checkout so we can complete purchase and support follow-up.',
       'Card and billing details are entered into Stripe’s checkout and handled under Stripe’s privacy policy. We never see your full card number.',
-      'Stripe session and payment status data needed to verify access.',
-      'Download verification logs that help us detect abuse and troubleshoot failed access.'
+      'Stripe session and payment status data needed to verify your purchase and issue your licence key.',
+      'Downloading Euterpe is free and asks for no personal information. Basic server logs of download requests help us troubleshoot failures.'
     ]
   },
   {
     title: 'How we use information',
     items: [
-      'To create the checkout session, verify payment, and unlock the Windows download.',
+      'To create the checkout session, verify payment, and show your Euterpe Pro licence key.',
       'To respond to support questions and billing requests.',
-      'To monitor suspicious or repeated download attempts and protect the release assets.'
+      'To spot repeated failed downloads and keep the download working.'
     ]
   },
   {
     title: 'Retention and security',
     items: [
-      'Token-based download links are short-lived and require server-side verification.',
+      'Download links are short-lived and expire two minutes after they are created.',
       'Payment and fulfillment checks are kept to the minimum needed for support and auditability.',
       'We do not use this information for advertising or newsletter tracking.'
     ]
@@ -238,8 +260,8 @@ const privacySections = [
 const termsSummaryCards = [
   {
     eyebrow: 'License',
-    title: 'One Windows PC, pay once',
-    description: `A ${price} one-time purchase of Euterpe Pro. No subscription.`
+    title: 'Free download, Pro once',
+    description: `Euterpe for Windows is free. Euterpe Pro is a ${price} one-time purchase for one Windows PC. No subscription.`
   },
   {
     eyebrow: 'Refunds',
@@ -257,7 +279,8 @@ const termsSections = [
   {
     title: 'License and purchase (Windows)',
     items: [
-      'The purchase gives you a Euterpe Pro licence key and unlocks the current Windows executable, for a single Windows device license.',
+      'Euterpe for Windows is free to download and use, with no time limit.',
+      'Buying Euterpe Pro gives you a licence key that unlocks the Pro features in the Windows app, for a single Windows device.',
       'This is a one-time purchase, not a subscription.',
       'The release notes describe what each version includes.'
     ]
@@ -273,9 +296,9 @@ const termsSections = [
   {
     title: 'Acceptable use (Windows download)',
     items: [
-      'Do not share the gated download link, token or your licence key publicly.',
-      'Keep access limited to the device covered by the purchase.',
-      'Do not try to get around the purchase or download checks.'
+      'Do not share your Euterpe Pro licence key publicly.',
+      'Use your licence key only on the device covered by the purchase.',
+      'Do not try to get around the licence check.'
     ]
   },
   {
@@ -294,7 +317,7 @@ const termsSections = [
     items: [
       'The Microsoft Store edition is sold by Microsoft as a one-time purchase and is installed and updated through the Store.',
       'Refunds for Store purchases are handled by Microsoft under its refund policy.',
-      'The Store edition does not include the lyrics view or the downloader found in the Windows download sold on this site. The two are separate purchases.',
+      'The Store edition does not include the lyrics view or the downloader found in the free Windows download on this site. Euterpe Pro for Windows and the Store edition are separate purchases.',
       `For help with the app itself, contact ${supportEmail}.`
     ]
   },
@@ -603,11 +626,11 @@ function App() {
                   downloader in one app.
                 </p>
                 <div className="hero-actions release-actions">
-                  <a className="btn btn-primary" href={checkoutRoute}>
-                    Download for Windows
+                  <a className="btn btn-primary" href={freeDownloadHref}>
+                    Download free for Windows
                   </a>
-                  <a className="btn btn-secondary" href="#top">
-                    Back to Home
+                  <a className="btn btn-secondary" href={checkoutRoute}>
+                    Get Euterpe Pro, {price}
                   </a>
                 </div>
               </div>
@@ -621,7 +644,7 @@ function App() {
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
                   <strong>Windows 10 or newer, 64-bit</strong>
-                  <p>{price} once buys Euterpe Pro. Your licence key and the download appear right after payment.</p>
+                  <p>Free to download, no account needed. Euterpe Pro is {price} once and unlocks with a licence key.</p>
                 </div>
               </div>
             </div>
@@ -665,7 +688,7 @@ function App() {
               </div>
               <div className="install-grid">
                 <article className="install-card">
-                  <h3>Three steps</h3>
+                  <h3>Get started</h3>
                   <ol>
                     {installSteps.map((step) => (
                       <li key={step}>{step}</li>
@@ -682,8 +705,8 @@ function App() {
                 <p className="eyebrow">Thank you</p>
                 <h2>Thanks to everyone who tested Euterpe before launch.</h2>
               </div>
-              <a className="btn btn-primary" href={checkoutRoute}>
-                Download for Windows
+              <a className="btn btn-primary" href={freeDownloadHref}>
+                Download free for Windows
               </a>
             </div>
           </section>
@@ -780,18 +803,19 @@ function App() {
               <h1>Your music. On your terms.</h1>
               <p>
                 A local-first Windows music player with fast queueing, responsive playback, and dependable downloads.
+                Free to download: no payment, no account.
               </p>
 
               <div className="hero-actions">
-                <a className="btn btn-primary" href={checkoutRoute}>
-                  Download for Windows
+                <a className="btn btn-primary" href={freeDownloadHref}>
+                  Download free for Windows
                 </a>
-                <a className="btn btn-secondary" href={releaseNotesRoute}>
-                  View Release Notes
+                <a className="btn btn-secondary" href={pricingRoute}>
+                  Compare Free and Pro
                 </a>
               </div>
 
-              <p className="hero-meta">Windows 10+ • 64-bit • Version 1.0.0 • Euterpe Pro {price} once, no subscription</p>
+              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.0.0 • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -982,6 +1006,46 @@ function App() {
           </div>
         </section>
 
+        <section className="section" id="pricing">
+          <div className="container">
+            <div className="section-title-wrap">
+              <p className="eyebrow">Free and Pro</p>
+              <h2>Download free. Upgrade if you want more.</h2>
+            </div>
+            <div className="release-section-grid plans-grid">
+              <article className="release-section-card plan-card">
+                <p className="eyebrow">Euterpe</p>
+                <h2 className="plan-price">Free</h2>
+                <p className="plan-note">No payment, no account, no time limit.</p>
+                <ul>
+                  {freeFeatures.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <a className="btn btn-primary" href={freeDownloadHref}>
+                  Download free for Windows
+                </a>
+              </article>
+              <article className="release-section-card plan-card plan-card-pro">
+                <p className="eyebrow">Euterpe Pro</p>
+                <h2 className="plan-price">{price} <span>once</span></h2>
+                <p className="plan-note">Everything in Free, plus:</p>
+                <ul>
+                  {proFeatures.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <a className="btn btn-secondary" href={checkoutRoute}>
+                  Get Euterpe Pro
+                </a>
+                <p className="plan-footnote">
+                  Pro unlocks in the free app with a licence key. No reinstall, no subscription.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <section className="section why-section" id="why-euterpe">
           <div className="container">
             <div className="section-title-wrap">
@@ -1002,6 +1066,7 @@ function App() {
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
               <span>Version 1.0.0</span>
+              <span>Free download</span>
               <span>Euterpe Pro {price} once</span>
             </div>
           </div>
@@ -1015,7 +1080,8 @@ function App() {
             <p className="about-text">
               Euterpe is a music player for people who keep their own music. Point it at a folder and it becomes a
               playlist; everything plays from your own drive, with no account and nothing to stream. It is named after
-              the Greek muse of music, Euterpe Pro is a one-time purchase, and an Android version is on the way.
+              the Greek muse of music. Euterpe is free to download, Euterpe Pro is a one-time purchase, and an Android
+              version is on the way.
             </p>
           </div>
         </section>
@@ -1027,11 +1093,11 @@ function App() {
               <h2>Your whole music library, in one fast, private player.</h2>
             </div>
             <div className="final-cta-actions">
-              <a className="btn btn-primary" href={checkoutRoute}>
-                Download for Windows
+              <a className="btn btn-primary" href={freeDownloadHref}>
+                Download free for Windows
               </a>
-              <a className="btn btn-secondary" href={releaseNotesRoute}>
-                View Release Notes
+              <a className="btn btn-secondary" href={checkoutRoute}>
+                Get Euterpe Pro, {price}
               </a>
             </div>
           </div>
@@ -1072,13 +1138,14 @@ function LandingHeader({ menuOpen, setMenuOpen, checkoutRoute, releaseNotesRoute
 
         <nav id="site-nav" className={`site-nav ${menuOpen ? 'open' : ''}`}>
           <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
+          <a href={pricingRoute} onClick={() => setMenuOpen(false)}>Free vs Pro</a>
           <a href="#why-euterpe" onClick={() => setMenuOpen(false)}>Why Euterpe</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
           <a href={releaseNotesRoute} onClick={() => setMenuOpen(false)}>Releases</a>
         </nav>
 
-        <a className="btn btn-top" href={checkoutRoute}>
-          Download for Windows
+        <a className="btn btn-top" href={freeDownloadHref}>
+          Download free
         </a>
       </div>
     </header>
@@ -1098,8 +1165,8 @@ function ReleaseHeader({ checkoutRoute }) {
           <a className="btn btn-secondary" href="#top">
             Back to Home
           </a>
-          <a className="btn btn-primary" href={checkoutRoute}>
-            Download for Windows
+          <a className="btn btn-primary" href={freeDownloadHref}>
+            Download free
           </a>
         </div>
       </div>
@@ -1132,7 +1199,6 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [isPaymentVerified, setIsPaymentVerified] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState('');
-  const [downloadToken, setDownloadToken] = useState('');
   const [licenseKey, setLicenseKey] = useState('');
   const [licenseCopied, setLicenseCopied] = useState(false);
   const [verificationAttempt, setVerificationAttempt] = useState(0);
@@ -1179,7 +1245,6 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
       setIsVerifyingPayment(false);
       setIsPaymentVerified(false);
       setVerificationMessage('');
-      setDownloadToken('');
       return;
     }
 
@@ -1189,7 +1254,6 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
     if (!sessionId) {
       setIsPaymentVerified(false);
       setVerificationMessage('Missing checkout session. Return to checkout and try again.');
-      setDownloadToken('');
       return;
     }
 
@@ -1208,26 +1272,15 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
         if (!response.ok || !result.verified) {
           setIsPaymentVerified(false);
           setVerificationMessage(result.message || 'Payment is not verified yet. If you just paid, retry verification in a moment.');
-          setDownloadToken('');
-          return;
-        }
-
-        const token = typeof result.downloadToken === 'string' ? result.downloadToken : '';
-        if (!token) {
-          setIsPaymentVerified(false);
-          setVerificationMessage('Payment was found, but a secure download token could not be generated. Retry verification.');
-          setDownloadToken('');
           return;
         }
 
         setIsPaymentVerified(true);
-        setDownloadToken(token);
         setLicenseKey(typeof result.licenseKey === 'string' ? result.licenseKey : '');
       } catch (error) {
         if (!cancelled) {
           setIsPaymentVerified(false);
           setVerificationMessage('Could not verify payment right now. Retry verification in a moment.');
-          setDownloadToken('');
         }
       } finally {
         if (!cancelled) {
@@ -1340,6 +1393,12 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                 ? 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
                 : 'Secure Stripe checkout for Euterpe Pro on Windows.'}
             </p>
+            {isSuccessView ? null : (
+              <p className="checkout-free-note">
+                Not ready to pay? <a href={freeDownloadHref}>Download Euterpe free</a> and upgrade from inside the app
+                whenever you like.
+              </p>
+            )}
           </div>
 
           <div className="checkout-grid">
@@ -1358,7 +1417,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
               <ul className="order-list">
                 <li>Euterpe Pro licence key</li>
                 <li>More formats (M4A, ALAC, Opus, WMA), equalizer, crossfade, tag editing, smart playlists and cover art</li>
-                <li>Windows EXE download</li>
+                <li>Unlocks Pro in the free Windows app, no reinstall</li>
                 <li>Plays your own music, offline</li>
                 <li>Lifetime updates on this version line</li>
                 <li>Single Windows device license</li>
@@ -1417,7 +1476,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                       </div>
                       <a
                         className={`btn ${licenseKey ? 'btn-secondary' : 'btn-primary'} checkout-submit`}
-                        href={`/api/download?token=${encodeURIComponent(downloadToken)}`}
+                        href={freeDownloadHref}
                       >
                         {licenseKey ? 'Or download Euterpe.exe' : 'Download Euterpe.exe'}
                       </a>
@@ -1495,7 +1554,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
             </article>
             <article className="trust-item">
               <h3>Instant access</h3>
-              <p>After payment is verified, the gated Windows download is unlocked immediately.</p>
+              <p>Your licence key appears as soon as payment is verified. Paste it into Euterpe to unlock Pro.</p>
             </article>
             <article className="trust-item">
               <h3>Windows ready</h3>
@@ -1535,8 +1594,8 @@ function LegalPage({
               <h1>{title}</h1>
               <p>{intro}</p>
               <div className="hero-actions release-actions">
-                <a className="btn btn-primary" href={checkoutRoute}>
-                  Download for Windows
+                <a className="btn btn-primary" href={freeDownloadHref}>
+                  Download free for Windows
                 </a>
                 <a className="btn btn-secondary" href={releaseNotesRoute}>
                   View Release Notes
@@ -1604,6 +1663,7 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
         <div className="footer-column">
           <h3>Product</h3>
           <a href="#features">Features</a>
+          <a href={pricingRoute}>Free vs Pro</a>
           <a href="#why-euterpe">Why Euterpe</a>
           <a href="#about">About</a>
           <a href={releaseNotesRoute}>Release Notes</a>
@@ -1623,9 +1683,10 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
 
         <div className="footer-column footer-download">
           <h3>Download</h3>
-          <a className="btn btn-primary" href={checkoutRoute}>
-            Download for Windows
+          <a className="btn btn-primary" href={freeDownloadHref}>
+            Download free
           </a>
+          <a href={checkoutRoute}>Get Euterpe Pro, {price}</a>
           <a href={releaseNotesRoute}>View Release Notes</a>
         </div>
       </div>

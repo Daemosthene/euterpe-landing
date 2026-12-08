@@ -756,6 +756,62 @@ img {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Free and Pro cards on the home page. */
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+}
+
+.plan-card .eyebrow {
+  margin: 0;
+}
+
+.plan-card-pro {
+  border-color: var(--gold-line);
+}
+
+.plan-price {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  letter-spacing: -0.02em;
+}
+
+.plan-price span {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.plan-note,
+.plan-footnote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.plan-footnote {
+  font-size: 0.86rem;
+}
+
+.plan-card ul {
+  flex: 1;
+}
+
+.plan-card .btn {
+  align-self: flex-start;
+}
+
+.checkout-free-note {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.checkout-free-note a {
+  color: var(--gold-light);
+}
+
 .install-grid {
   grid-template-columns: minmax(0, 720px);
 }
