@@ -126,6 +126,7 @@ const keyboardShortcuts = [
   { label: 'Previous song', keys: ['Shift', 'A'] },
   { label: 'Volume up / down', keys: ['Shift', 'W / Q'] },
   { label: 'Shuffle', keys: ['Ctrl', 'Shift', 'S'] },
+  { label: 'Mini player (Pro)', keys: ['Ctrl', 'Shift', 'E'] },
   { label: 'Search', keys: ['Ctrl', 'F'] },
   { label: 'Copy / paste songs', keys: ['Ctrl', 'C / V'] },
   { label: 'Undo last move', keys: ['Ctrl', 'Z'] },
@@ -133,42 +134,45 @@ const keyboardShortcuts = [
 ];
 
 const releaseHighlights = [
-  'A dark, responsive interface that adapts to small windows',
-  'Folder playlists with drag-and-drop reordering and undo',
-  'Built-in downloader for songs and playlists',
-  'Lyrics view with offline saving and in-lyrics search',
-  'Rename songs right in the list with F2'
+  'Euterpe Pro: more formats, gapless playback, crossfade and a 10-band equalizer',
+  'A mini player that stays on top (Pro)',
+  'Media keys and the Windows media panel now control Euterpe',
+  'Next and Previous start the next song in well under a tenth of a second',
+  'Stability fixes: no more freezes when audio devices change, and far less memory'
 ];
 
 const releaseSections = [
   {
-    title: 'Playback and controls',
+    title: 'New for everyone',
     items: [
-      'Play, pause, previous, next, shuffle, and repeat (off, all, or one song)',
-      'Click or drag the seek bar, or seek with the keyboard',
-      'Keyboard shortcuts for playback, volume, search, and editing'
+      'Media keys work while Euterpe is in the background, and Windows shows the song, cover and controls in its media panel',
+      'Moving a song by hand turns shuffle off, so the list plays in the order you set',
+      'Opening Euterpe while it is already running brings the open window to the front'
     ]
   },
   {
-    title: 'Playlists',
+    title: 'New in Euterpe Pro',
     items: [
-      'Add a folder and it becomes a playlist',
-      'Sort by default order, A-Z, Z-A, oldest, or newest',
-      'Search the current playlist or every playlist',
-      'Drag to reorder, move songs between playlists, and undo with Ctrl+Z'
+      'Plays M4A/AAC, Apple Lossless (ALAC), Opus and WMA as well as MP3, FLAC, OGG and WAV',
+      'Gapless playback, crossfade of up to 12 seconds, and a 10-band equalizer with presets',
+      'Mini player: always on top, snaps to screen edges, and Ctrl+Shift+E switches to it and back',
+      'Six themes and accent colours, including one taken from the playing song\'s cover art',
+      'Smart playlists, listening stats, tag editing, rename from tags and a cover art generator'
     ]
   },
   {
-    title: 'Downloader',
+    title: 'Fixes',
     items: [
-      'Download single songs or whole playlists from a link',
-      'Save as MP3 or keep the original audio',
-      'For sites that need you to be signed in, add your browser cookies under Advanced'
+      'Euterpe no longer freezes when Bluetooth headphones connect or speakers go to sleep',
+      'Starts at about 130 MB of memory instead of up to 1 GB on PCs with many CPU threads',
+      'Skipping through songs is faster, and the song no longer stutters while you drag tracks into a new order',
+      'The mini player only hides behind a full-screen app on its own monitor'
     ]
   },
   {
     title: 'Good to know',
     items: [
+      'Pro unlocks in the free app with a licence key: no reinstall',
       'Saving downloads as MP3 needs FFmpeg, a free tool, installed on your PC',
       'Your settings and playlists are stored in the .euterpe folder in your user profile and carry over to new versions'
     ]
@@ -622,8 +626,8 @@ function App() {
                 <p className="eyebrow">Release notes</p>
                 <h1>Euterpe v1.1.0</h1>
                 <p>
-                  The first public release of Euterpe for Windows: folder playlists, offline lyrics, and a built-in
-                  downloader in one app.
+                  Euterpe Pro arrives with more formats, gapless playback, an equalizer and a mini player, and every
+                  copy gets media keys, quicker skipping and stability fixes.
                 </p>
                 <div className="hero-actions release-actions">
                   <a className="btn btn-primary" href={freeDownloadHref}>
@@ -639,7 +643,7 @@ function App() {
                 <div className="release-summary-card">
                   <span>Version</span>
                   <strong>1.1.0</strong>
-                  <p>Everything in the first release, listed below.</p>
+                  <p>Released December 9, 2026. What's new is listed below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
@@ -653,7 +657,7 @@ function App() {
           <section className="section release-highlights-section">
             <div className="container">
               <div className="section-title-wrap">
-                <h2>Highlights</h2>
+                <h2>What's new</h2>
               </div>
               <div className="release-highlight-grid">
                 {releaseHighlights.map((item) => (
