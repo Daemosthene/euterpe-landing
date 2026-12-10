@@ -134,6 +134,7 @@ const keyboardShortcuts = [
 ];
 
 const releaseHighlights = [
+  'New in 1.1.1: with the cover-art accent, colours blend into the next song\'s, in step with the crossfade',
   'Euterpe Pro: more formats, gapless playback, crossfade and a 10-band equalizer',
   'A mini player that stays on top (Pro)',
   'Media keys and the Windows media panel now control Euterpe',
@@ -143,7 +144,15 @@ const releaseHighlights = [
 
 const releaseSections = [
   {
-    title: 'New for everyone',
+    title: 'New in 1.1.1',
+    items: [
+      'With the cover-art accent (Pro), the colours blend into the next song\'s instead of switching at once: over the crossfade when songs crossfade, otherwise in under half a second',
+      'The blend stays vivid all the way, and it follows Windows\' Animation effects setting',
+      'In the track list, the selected song and the playing song are clean rectangles, and the playing song\'s accent bar runs the full height of its row'
+    ]
+  },
+  {
+    title: 'New for everyone in 1.1.0',
     items: [
       'Media keys work while Euterpe is in the background, and Windows shows the song, cover and controls in its media panel',
       'Moving a song by hand turns shuffle off, so the list plays in the order you set',
@@ -151,7 +160,7 @@ const releaseSections = [
     ]
   },
   {
-    title: 'New in Euterpe Pro',
+    title: 'New in Euterpe Pro 1.1.0',
     items: [
       'Plays M4A/AAC, Apple Lossless (ALAC), Opus and WMA as well as MP3, FLAC, OGG and WAV',
       'Gapless playback, crossfade of up to 12 seconds, and a 10-band equalizer with presets',
@@ -161,7 +170,7 @@ const releaseSections = [
     ]
   },
   {
-    title: 'Fixes',
+    title: 'Fixes in 1.1.0',
     items: [
       'Euterpe no longer freezes when Bluetooth headphones connect or speakers go to sleep',
       'Starts at about 130 MB of memory instead of up to 1 GB on PCs with many CPU threads',
@@ -624,10 +633,10 @@ function App() {
             <div className="container release-hero-grid">
               <div className="release-hero-copy">
                 <p className="eyebrow">Release notes</p>
-                <h1>Euterpe v1.1.0</h1>
+                <h1>Euterpe v1.1.1</h1>
                 <p>
-                  Euterpe Pro arrives with more formats, gapless playback, an equalizer and a mini player, and every
-                  copy gets media keys, quicker skipping and stability fixes.
+                  1.1.1 smooths the cover-art colours from song to song and tidies the track list. It builds on 1.1.0,
+                  which brought Euterpe Pro, media keys, quicker skipping and stability fixes.
                 </p>
                 <div className="hero-actions release-actions">
                   <a className="btn btn-primary" href={freeDownloadHref}>
@@ -642,8 +651,8 @@ function App() {
               <div className="release-hero-panel" aria-label="Release summary">
                 <div className="release-summary-card">
                   <span>Version</span>
-                  <strong>1.1.0</strong>
-                  <p>Released December 9, 2026. What's new is listed below.</p>
+                  <strong>1.1.1</strong>
+                  <p>Released December 9, 2026, with everything from 1.1.0 below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
