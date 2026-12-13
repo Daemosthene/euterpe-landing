@@ -828,7 +828,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.0 • Euterpe Pro {price} once, no subscription</p>
+              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.1 • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -1078,7 +1078,7 @@ function App() {
             <div className="release-facts" aria-label="At a glance">
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
-              <span>Version 1.1.0</span>
+              <span>Version 1.1.1</span>
               <span>Free download</span>
               <span>Euterpe Pro {price} once</span>
             </div>
