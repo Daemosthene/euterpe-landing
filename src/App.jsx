@@ -220,7 +220,8 @@ const privacySections = [
       'The email address you enter at checkout so we can complete purchase and support follow-up.',
       'Card and billing details are entered into Stripe’s checkout and handled under Stripe’s privacy policy. We never see your full card number.',
       'Stripe session and payment status data needed to verify your purchase and issue your licence key.',
-      'Downloading Euterpe is free and asks for no personal information. Basic server logs of download requests help us troubleshoot failures.'
+      'Downloading Euterpe is free and asks for no personal information. Basic server logs of download requests help us troubleshoot failures.',
+      'The website counts page views with Vercel Web Analytics: the page visited, the site that linked to it, and the country, browser and device type. It uses no cookies and does not identify you.'
     ]
   },
   {
