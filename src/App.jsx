@@ -134,6 +134,7 @@ const keyboardShortcuts = [
 ];
 
 const releaseHighlights = [
+  'New in 1.1.2: Next and Previous stay quick when you press them several times in a row',
   'New in 1.1.1: with the cover-art accent, colours blend into the next song\'s, in step with the crossfade',
   'Euterpe Pro: more formats, gapless playback, crossfade and a 10-band equalizer',
   'A mini player that stays on top (Pro)',
@@ -143,6 +144,15 @@ const releaseHighlights = [
 ];
 
 const releaseSections = [
+  {
+    title: 'Fixed in 1.1.2',
+    items: [
+      'Next and Previous no longer lag when pressed several times in a row: a quick run of presses moves through the list at once and starts the song you stop on',
+      'Pressing Next just after a song starts no longer waits for the following song to load',
+      'With the cover-art accent (Pro), the colours change once you stop skipping, instead of for every song you pass',
+      'Large cover art no longer slows down changing songs'
+    ]
+  },
   {
     title: 'New in 1.1.1',
     items: [
@@ -634,10 +644,10 @@ function App() {
             <div className="container release-hero-grid">
               <div className="release-hero-copy">
                 <p className="eyebrow">Release notes</p>
-                <h1>Euterpe v1.1.1</h1>
+                <h1>Euterpe v1.1.2</h1>
                 <p>
-                  1.1.1 smooths the cover-art colours from song to song and tidies the track list. It builds on 1.1.0,
-                  which brought Euterpe Pro, media keys, quicker skipping and stability fixes.
+                  1.1.2 makes Next and Previous quick even when you press them again and again. It builds on 1.1.1,
+                  which smoothed the cover-art colours between songs, and 1.1.0, which brought Euterpe Pro and media keys.
                 </p>
                 <div className="hero-actions release-actions">
                   <a className="btn btn-primary" href={freeDownloadHref}>
@@ -652,8 +662,8 @@ function App() {
               <div className="release-hero-panel" aria-label="Release summary">
                 <div className="release-summary-card">
                   <span>Version</span>
-                  <strong>1.1.1</strong>
-                  <p>Released December 9, 2026, with everything from 1.1.0 below.</p>
+                  <strong>1.1.2</strong>
+                  <p>Released December 15, 2026, with everything from 1.1.1 and 1.1.0 below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
@@ -829,7 +839,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.1 • Euterpe Pro {price} once, no subscription</p>
+              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.2 • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -1079,7 +1089,7 @@ function App() {
             <div className="release-facts" aria-label="At a glance">
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
-              <span>Version 1.1.1</span>
+              <span>Version 1.1.2</span>
               <span>Free download</span>
               <span>Euterpe Pro {price} once</span>
             </div>
