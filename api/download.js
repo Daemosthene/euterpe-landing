@@ -1,20 +1,10 @@
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { r2Client, recordDownload, statsClient, statsConfigured } from './_downloads.js';
 
 // Euterpe is free to download. The same exe runs as the free edition until a Euterpe Pro licence
 // key is pasted in (Upgrade to Pro in the app), so the download needs no payment check.
 // Links from older success pages still carry ?token=...; it is ignored.
-
-function createR2Client() {
-  return new S3Client({
-    region: 'auto',
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
-    }
-  });
-}
 
 function fileNameFromKey(key) {
   const parts = key.split('/');
@@ -43,7 +33,16 @@ export default async function handler(req, res) {
     });
 
     // Short-lived, so a link copied out of the redirect stops working after two minutes.
-    const signedUrl = await getSignedUrl(createR2Client(), command, { expiresIn: 120 });
+    const signedUrl = await getSignedUrl(r2Client(), command, { expiresIn: 120 });
+
+    // HEAD requests are link checkers, not downloads.
+    if (req.method === 'GET') {
+      if (statsConfigured()) {
+        await recordDownload(statsClient(), req);
+      } else {
+        console.warn('download.count_skipped', { reason: 'R2_STATS_* keys not set' });
+      }
+    }
 
     res.setHeader('Cache-Control', 'no-store');
     console.info('download.redirect', { expiresInSeconds: 120 });
