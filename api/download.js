@@ -1,6 +1,6 @@
 import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { r2Client, recordDownload } from './_downloads.js';
+import { r2Client, recordDownload, statsClient, statsConfigured } from './_downloads.js';
 
 // Euterpe is free to download. The same exe runs as the free edition until a Euterpe Pro licence
 // key is pasted in (Upgrade to Pro in the app), so the download needs no payment check.
@@ -33,12 +33,15 @@ export default async function handler(req, res) {
     });
 
     // Short-lived, so a link copied out of the redirect stops working after two minutes.
-    const client = r2Client();
-    const signedUrl = await getSignedUrl(client, command, { expiresIn: 120 });
+    const signedUrl = await getSignedUrl(r2Client(), command, { expiresIn: 120 });
 
     // HEAD requests are link checkers, not downloads.
     if (req.method === 'GET') {
-      await recordDownload(client, req);
+      if (statsConfigured()) {
+        await recordDownload(statsClient(), req);
+      } else {
+        console.warn('download.count_skipped', { reason: 'R2_STATS_* keys not set' });
+      }
     }
 
     res.setHeader('Cache-Control', 'no-store');

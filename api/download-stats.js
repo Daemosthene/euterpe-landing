@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { listDownloadKeys, r2Client, summarize } from './_downloads.js';
+import { listDownloadKeys, statsClient, statsConfigured, summarize } from './_downloads.js';
 
 // Download totals for the owner. Needs the STATS_TOKEN env var, sent as the
 // x-stats-token header or as ?token= (so it can be opened in a browser).
@@ -26,8 +26,12 @@ export default async function handler(req, res) {
     return res.status(404).json({ error: 'Not found.' });
   }
 
+  if (!statsConfigured()) {
+    return res.status(503).json({ error: 'Download counting is not set up (R2_STATS_* keys missing).' });
+  }
+
   try {
-    const keys = await listDownloadKeys(r2Client());
+    const keys = await listDownloadKeys(statsClient());
     return res.status(200).json(summarize(keys));
   } catch (error) {
     console.error('download_stats.failed', {

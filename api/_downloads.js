@@ -1,4 +1,5 @@
-// Download counter, kept in the same R2 bucket as the exe.
+// Download counter, kept in its own R2 bucket (euterpe-stats) with its own read/write key, so the
+// key that serves the exe can stay read-only.
 //
 // Each download writes one empty object whose key holds everything we count:
 //   stats/downloads/2026-12-16/153012-k3f9a~tiktok~US~h
@@ -12,15 +13,30 @@ export const PREFIX = 'stats/downloads/';
 const SITE_HOSTS = new Set(['euterpeapp.com', 'www.euterpeapp.com']);
 const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl|wget|python|headless/i;
 
-export function r2Client() {
+function client(accessKeyId, secretAccessKey) {
   return new S3Client({
     region: 'auto',
     endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
-    }
+    credentials: { accessKeyId, secretAccessKey }
   });
+}
+
+// Read-only key for the exe bucket.
+export function r2Client() {
+  return client(process.env.R2_ACCESS_KEY_ID, process.env.R2_SECRET_ACCESS_KEY);
+}
+
+export function statsBucket() {
+  return process.env.R2_STATS_BUCKET || 'euterpe-stats';
+}
+
+export function statsConfigured() {
+  return Boolean(process.env.R2_ACCOUNT_ID && process.env.R2_STATS_ACCESS_KEY_ID && process.env.R2_STATS_SECRET_ACCESS_KEY);
+}
+
+// Read/write key for the stats bucket only.
+export function statsClient() {
+  return client(process.env.R2_STATS_ACCESS_KEY_ID, process.env.R2_STATS_SECRET_ACCESS_KEY);
 }
 
 function clean(value, fallback) {
@@ -60,9 +76,10 @@ export function downloadKey(req, now = new Date()) {
 // Never lets counting slow down or break the download: gives up after 1.5 seconds.
 export async function recordDownload(client, req) {
   const put = client.send(new PutObjectCommand({
-    Bucket: process.env.R2_BUCKET,
+    Bucket: statsBucket(),
     Key: downloadKey(req),
-    Body: ''
+    Body: new Uint8Array(0),
+    ContentLength: 0
   }));
   const timeout = new Promise((resolve) => setTimeout(() => resolve('timeout'), 1500));
   try {
@@ -89,7 +106,7 @@ export async function listDownloadKeys(client) {
   let token;
   do {
     const page = await client.send(new ListObjectsV2Command({
-      Bucket: process.env.R2_BUCKET,
+      Bucket: statsBucket(),
       Prefix: PREFIX,
       ContinuationToken: token
     }));
