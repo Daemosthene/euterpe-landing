@@ -23,7 +23,6 @@
     "ogl": "^1.0.11",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "shadcn": "^4.14.1",
     "stripe": "^22.3.2",
     "styled-components": "^6.1.19",
     "tailwind-merge": "^3.6.0",

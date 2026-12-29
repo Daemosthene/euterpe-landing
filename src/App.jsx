@@ -632,7 +632,15 @@ function App() {
       document.title = 'Euterpe | Music Player';
     }
 
-    window.scrollTo(0, 0);
+    // Links from other pages (/#pricing) point at a section that did not exist when the browser
+    // first looked for it, so go there once the page has been drawn.
+    const id = window.location.hash.slice(1);
+    const section = route === 'home' && /^[\w-]+$/.test(id) ? document.getElementById(id) : null;
+    if (section) {
+      section.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
   }, [route]);
 
   if (route === 'releases') {
@@ -1411,10 +1419,18 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
           <a className="checkout-back" href="#">Back to product</a>
 
           <div className="checkout-intro">
-            <h1>{isSuccessView ? 'Payment complete' : 'Get Euterpe Pro'}</h1>
+            <h1>{!isSuccessView
+              ? 'Get Euterpe Pro'
+              : isPaymentVerified
+                ? 'Payment complete'
+                : verificationMessage
+                  ? 'We could not confirm this payment'
+                  : 'Checking your payment'}</h1>
             <p>
               {isSuccessView
-                ? 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
+                ? isPaymentVerified
+                  ? 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
+                  : `If you were charged and don't see your key, email ${supportEmail} and we'll sort it out.`
                 : 'Secure Stripe checkout for Euterpe Pro on Windows.'}
             </p>
             {isSuccessView ? null : (
@@ -1458,7 +1474,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
             <article className="checkout-card payment-card" aria-label="Payment details">
               <div className="payment-card-head">
                 <h2>{isSuccessView ? 'Licence and download' : 'Checkout'}</h2>
-                <span>{isSuccessView ? 'Verified by server' : 'Stripe embedded checkout'}</span>
+                <span>{!isSuccessView ? 'Stripe embedded checkout' : isPaymentVerified ? 'Verified by server' : 'Not confirmed yet'}</span>
               </div>
 
               {isSuccessView ? (
@@ -1484,7 +1500,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                             {licenseCopied === 'copied' ? 'Copied' : licenseCopied === 'select' ? 'Selected: press Ctrl+C' : 'Copy licence key'}
                           </button>
                           <p className="checkout-disclaimer" aria-live="polite">
-                            Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed. Keep the key somewhere safe: you will need it if you reinstall Euterpe.
+                            Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed. Keep the key somewhere safe: you will need it if you reinstall Euterpe. You can also bookmark this page to see the key again; anyone with its address can see it too, so keep it private.
                           </p>
                         </div>
                       ) : (
