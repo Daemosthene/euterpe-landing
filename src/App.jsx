@@ -159,6 +159,9 @@ const keyboardShortcuts = [
 const releaseHighlights = [
   // The same lines the app shows when it finds this version.
   ...updateNotes.map((note) => `New in ${appVersion}: ${note[0].toLowerCase()}${note.slice(1)}`),
+  'New in 1.1.3: playlists on a drive that isn\'t connected keep their songs, and Undo goes back 20 steps',
+  'New in 1.1.3: songs that can\'t be played are skipped instead of stopping the music',
+  'New in 1.1.3: use Euterpe entirely from the keyboard, and press F1 for the list of shortcuts',
   'New in 1.1.2: Next and Previous stay quick when you press them several times in a row',
   'New in 1.1.1: with the cover-art accent, colours blend into the next song\'s, in step with the crossfade',
   'Euterpe Pro: more formats, gapless playback, crossfade and a 10-band equalizer',
@@ -169,6 +172,12 @@ const releaseHighlights = [
 ];
 
 const releaseSections = [
+  {
+    title: 'Fixed in 1.1.4',
+    items: [
+      'Shift+S, Shift+A, Shift+Q and Shift+W control playback again after you click a song or playlist. In 1.1.3 they jumped to a name in the list instead'
+    ]
+  },
   {
     title: 'Playlists and files in 1.1.3',
     items: [
@@ -754,8 +763,8 @@ function App() {
                 <p className="eyebrow">Release notes</p>
                 <h1>Euterpe v{appVersion}</h1>
                 <p>
-                  1.1.3 is a stability release. Euterpe was tested with damaged files, missing drives and random use, and
-                  what broke was fixed. It also adds full keyboard use. These notes are for the Windows download from this
+                  1.1.4 repairs four keyboard shortcuts. 1.1.3 was a stability release: Euterpe was tested with damaged files, missing drives and random use, and
+                  what broke was fixed. It also added full keyboard use. These notes are for the Windows download from this
                   site; the Microsoft Store edition is updated separately, through the Store.
                 </p>
                 <div className="hero-actions release-actions">
@@ -772,7 +781,7 @@ function App() {
                 <div className="release-summary-card">
                   <span>Version</span>
                   <strong>{appVersion}</strong>
-                  <p>Released {appReleaseDate}, with everything from 1.1.2, 1.1.1 and 1.1.0 below.</p>
+                  <p>Released {appReleaseDate}, with everything from 1.1.3, 1.1.2, 1.1.1 and 1.1.0 below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
@@ -1655,7 +1664,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                             <li>Pro is on.</li>
                           </ol>
                           <p className="checkout-disclaimer">
-                            Already have Euterpe {appVersion} or newer? Put the key file in the same folder as your Euterpe.exe and open it again. Or click <strong>Upgrade to Pro</strong> in the app and paste the key below.
+                            Already have Euterpe 1.1.3 or newer? Put the key file in the same folder as your Euterpe.exe and open it again. Or click <strong>Upgrade to Pro</strong> in the app and paste the key below.
                           </p>
                         </div>
                       ) : null}
