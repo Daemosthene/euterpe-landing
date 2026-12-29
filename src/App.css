@@ -1415,6 +1415,88 @@ img {
   outline-offset: 2px;
 }
 
+.pro-download {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.pro-download-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-light);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pro-download-links .text-link {
+  padding: 8px 0;
+}
+
+.text-link:hover {
+  color: var(--gold-hover);
+}
+
+.text-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.pro-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.pro-steps strong {
+  overflow-wrap: anywhere;
+}
+
+.lost-key-shell {
+  max-width: 560px;
+}
+
+.lost-key-shell h1:focus {
+  outline: none;
+}
+
+.lost-key-form {
+  margin-top: 0;
+}
+
+.lost-key-form .checkout-submit[aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.lost-key-sent {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.lost-key-form [role='status']:empty {
+  display: none;
+}
+
 .checkout-flow-links {
   display: flex;
   flex-wrap: wrap;
@@ -1524,6 +1606,11 @@ img {
   .checkout-grid,
   .checkout-trust-row {
     grid-template-columns: 1fr;
+  }
+
+  /* After paying, the download comes before the order summary. */
+  .checkout-grid.is-success .payment-card {
+    order: -1;
   }
 }
 

@@ -1,26 +1,9 @@
 import Stripe from 'stripe';
 import crypto from 'crypto';
-import { licenseConfigured, licenseForSession } from './_license.js';
+import { buyerEmail, keyFileText, licenseConfigured, licenseForSession } from './_license.js';
+import { checkPurchase, redactSessionId } from './_purchase.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'not-configured');
-
-// The current price plus any earlier ones (comma-separated in STRIPE_LEGACY_PRICE_IDS), so people who
-// bought before a price change can still verify their purchase and download.
-function acceptedPriceIds() {
-  const legacy = (process.env.STRIPE_LEGACY_PRICE_IDS || '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter(Boolean);
-  return new Set([process.env.STRIPE_PRICE_ID, ...legacy]);
-}
-
-function redactSessionId(sessionId) {
-  if (typeof sessionId !== 'string' || sessionId.length <= 8) {
-    return sessionId;
-  }
-
-  return `${sessionId.slice(0, 4)}...${sessionId.slice(-4)}`;
-}
 
 function createDownloadToken(sessionId) {
   const expiresAt = Math.floor(Date.now() / 1000) + 300;
@@ -34,27 +17,6 @@ function createDownloadToken(sessionId) {
     token: `${payload}.${signature}`,
     expiresAt
   };
-}
-
-// A fully refunded purchase no longer shows its key. (A key already copied keeps working: the app
-// checks keys offline.)
-// Asked separately, and any failure counts as "not refunded": someone who paid must get their key
-// even if Stripe is slow or the API key may not read charges.
-async function isRefunded(sessionId) {
-  try {
-    const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ['payment_intent.latest_charge']
-    });
-    const intent = session.payment_intent;
-    const charge = intent && typeof intent === 'object' ? intent.latest_charge : null;
-    return Boolean(charge && typeof charge === 'object' && charge.refunded);
-  } catch (error) {
-    console.error('checkout.session.refund_check.failed', {
-      sessionId: redactSessionId(sessionId),
-      message: error instanceof Error ? error.message : 'Unknown error.'
-    });
-    return false;
-  }
 }
 
 export default async function handler(req, res) {
@@ -78,12 +40,7 @@ export default async function handler(req, res) {
   try {
     console.info('checkout.session.verify.request', { sessionId: redactSessionId(sessionId) });
     const session = await stripe.checkout.sessions.retrieve(sessionId);
-    const lineItems = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 10 });
-
-    const matchesExpectedPrice = lineItems.data.some((item) => item.price && acceptedPriceIds().has(item.price.id));
-    const isPaid = session.payment_status === 'paid' && session.status === 'complete';
-    const refunded = Boolean(isPaid && matchesExpectedPrice && (await isRefunded(session.id)));
-    const verified = Boolean(isPaid && matchesExpectedPrice && !refunded);
+    const { verified, refunded, matchesExpectedPrice } = await checkPurchase(stripe, session);
     const tokenBundle = verified ? createDownloadToken(session.id) : null;
     let licenseKey = null;
     if (verified && licenseConfigured()) {
@@ -114,6 +71,8 @@ export default async function handler(req, res) {
       downloadToken: tokenBundle ? tokenBundle.token : null,
       downloadTokenExpiresAt: tokenBundle ? tokenBundle.expiresAt : null,
       licenseKey,
+      // The same text as the file attached to the email, for the "save key file" button.
+      keyFile: licenseKey ? keyFileText(licenseKey, buyerEmail(session)) : null,
       message: verified
         ? 'Payment verified.'
         : refunded

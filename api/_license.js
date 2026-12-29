@@ -82,10 +82,35 @@ export function signLicense({ licenceId, name, issuedMs }, key = privateKey()) {
   return encode(Buffer.concat([payload, signature]));
 }
 
+// The address the buyer gave at checkout, or ''.
+export function buyerEmail(session) {
+  return (session.customer_details && session.customer_details.email) || session.customer_email || '';
+}
+
 // The licence for a paid Stripe Checkout session: stable for the session, named for the buyer.
 export function licenseForSession(session) {
   const licenceId = crypto.createHash('sha256').update(session.id).digest().readUInt32BE(0);
-  const name = (session.customer_details && session.customer_details.email) || session.customer_email || '';
+  const name = buyerEmail(session);
   const issuedMs = (session.created || Math.floor(Date.now() / 1000)) * 1000;
   return signLicense({ licenceId, name, issuedMs });
+}
+
+// The text of Euterpe-Pro-key.txt, which the app reads when it lies next to Euterpe.exe.
+// Windows line ends, no byte order mark. The key must stay on a line of its own, so nothing in the
+// address may start a new line.
+export const KEY_FILE_NAME = 'Euterpe-Pro-key.txt';
+
+export function keyFileText(key, email) {
+  const address = String(email || '').replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim();
+  return [
+    'Euterpe Pro licence key',
+    `Licensed to: ${address}`,
+    '',
+    key,
+    '',
+    'Keep this file in the same folder as Euterpe.exe and Pro turns on when you open it.',
+    'You can also open Euterpe, choose Upgrade to Pro and paste the key.',
+    'Keep it private: the key contains your email address.',
+    ''
+  ].join('\r\n');
 }
