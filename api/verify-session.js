@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import crypto from 'crypto';
 import { licenseConfigured, licenseForSession } from './_license.js';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'not-configured');
 
 // The current price plus any earlier ones (comma-separated in STRIPE_LEGACY_PRICE_IDS), so people who
 // bought before a price change can still verify their purchase and download.
@@ -38,10 +38,23 @@ function createDownloadToken(sessionId) {
 
 // A fully refunded purchase no longer shows its key. (A key already copied keeps working: the app
 // checks keys offline.)
-function isRefunded(session) {
-  const intent = session.payment_intent;
-  const charge = intent && typeof intent === 'object' ? intent.latest_charge : null;
-  return Boolean(charge && typeof charge === 'object' && charge.refunded);
+// Asked separately, and any failure counts as "not refunded": someone who paid must get their key
+// even if Stripe is slow or the API key may not read charges.
+async function isRefunded(sessionId) {
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ['payment_intent.latest_charge']
+    });
+    const intent = session.payment_intent;
+    const charge = intent && typeof intent === 'object' ? intent.latest_charge : null;
+    return Boolean(charge && typeof charge === 'object' && charge.refunded);
+  } catch (error) {
+    console.error('checkout.session.refund_check.failed', {
+      sessionId: redactSessionId(sessionId),
+      message: error instanceof Error ? error.message : 'Unknown error.'
+    });
+    return false;
+  }
 }
 
 export default async function handler(req, res) {
@@ -64,14 +77,12 @@ export default async function handler(req, res) {
 
   try {
     console.info('checkout.session.verify.request', { sessionId: redactSessionId(sessionId) });
-    const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ['payment_intent.latest_charge']
-    });
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
     const lineItems = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 10 });
 
     const matchesExpectedPrice = lineItems.data.some((item) => item.price && acceptedPriceIds().has(item.price.id));
     const isPaid = session.payment_status === 'paid' && session.status === 'complete';
-    const refunded = isRefunded(session);
+    const refunded = Boolean(isPaid && matchesExpectedPrice && (await isRefunded(session.id)));
     const verified = Boolean(isPaid && matchesExpectedPrice && !refunded);
     const tokenBundle = verified ? createDownloadToken(session.id) : null;
     let licenseKey = null;
