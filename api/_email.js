@@ -46,9 +46,9 @@ Licensed to: ${email}
 
 HOW TO UNLOCK PRO
 
-The easiest way: save the attached file, ${KEY_FILE_NAME}, in the same folder as Euterpe.exe, then open Euterpe (version 1.1.3 or newer).
+Copy the key above, open Euterpe, click Upgrade to Pro, paste the key and choose Activate. Then restart Euterpe when it asks.
 
-Or: open Euterpe, choose Upgrade to Pro and paste the key.
+Or: save the attached file, ${KEY_FILE_NAME}, in the same folder as Euterpe.exe, then open Euterpe (version 1.1.3 or newer).
 
 Need the app? Download it from ${SITE_URL}
 
@@ -88,8 +88,8 @@ export function emailHtml(key, email) {
 <p class="key" style="margin:0 0 8px;padding:14px 16px;border:1px solid #c9c9d1;border-radius:6px;background-color:#f4f4f6;color:#1c1c21;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.6;word-break:break-all;">${escapeHtml(key)}</p>
 <p class="quiet" style="margin:0 0 16px;font-size:14px;color:#5a5a65;word-break:break-word;">Licensed to: ${escapeHtml(email)}</p>
 <h2 style="${h2}">How to unlock Pro</h2>
-<p style="${p}"><strong>The easiest way:</strong> save the attached file, ${escapeHtml(KEY_FILE_NAME)}, in the same folder as Euterpe.exe, then open Euterpe (version 1.1.3 or newer).</p>
-<p style="${p}"><strong>Or:</strong> open Euterpe, choose Upgrade to Pro and paste the key.</p>
+<p style="${p}">Copy the key above, open Euterpe, click <strong>Upgrade to Pro</strong>, paste the key and choose <strong>Activate</strong>. Then restart Euterpe when it asks.</p>
+<p style="${p}"><strong>Or:</strong> save the attached file, ${escapeHtml(KEY_FILE_NAME)}, in the same folder as Euterpe.exe, then open Euterpe (version 1.1.3 or newer).</p>
 <p style="${p}">Need the app? Download it from <a class="link" href="${SITE_URL}" style="color:#1a56c4;">${SITE_URL}</a></p>
 <p style="${p}"><strong>Keep this email</strong>, so you can unlock Euterpe again on a new PC. Keep the key private: it contains your email address.</p>
 <p class="quiet" style="margin:28px 0 0;font-size:14px;color:#5a5a65;">Any trouble? Reply to this email or write to <a class="link" href="mailto:${SUPPORT}" style="color:#1a56c4;">${SUPPORT}</a>.</p>
