@@ -14,6 +14,9 @@ const supportEmail = 'support@euterpeapp.com';
 const publisherName = 'Euterpe Project';
 // Display price only. Checkout charges whatever Stripe price STRIPE_PRICE_ID points to.
 const price = '$4.99';
+// The version /api/download serves. Change both together with the exe, and add its release notes below.
+const appVersion = '1.1.3';
+const appReleaseDate = 'December 28, 2026';
 // Free download of the same exe; a Pro licence key unlocks Pro in it (see api/download.js).
 const freeDownloadHref = '/api/download';
 const pricingRoute = '#pricing';
@@ -92,7 +95,7 @@ const featureRows = [
     eyebrow: 'Lyrics',
     title: 'Lyrics that stay with your music',
     description:
-      'Euterpe finds lyrics for the song that is playing and saves them, so they are there next time, even offline.',
+      'Euterpe finds lyrics for the song that is playing and saves the ones that match, so they are there next time, even offline.',
     points: [
       'Checks more than one lyrics source for a better match',
       'Search inside the lyrics with Ctrl+F and adjust the text size',
@@ -140,11 +143,14 @@ const keyboardShortcuts = [
   { label: 'Mini player (Pro)', keys: ['Ctrl', 'Shift', 'E'] },
   { label: 'Search', keys: ['Ctrl', 'F'] },
   { label: 'Copy / paste songs', keys: ['Ctrl', 'C / V'] },
-  { label: 'Undo last move', keys: ['Ctrl', 'Z'] },
+  { label: 'Undo', keys: ['Ctrl', 'Z'] },
   { label: 'Rename song', keys: ['F2'] }
 ];
 
 const releaseHighlights = [
+  'New in 1.1.3: playlists on a drive that isn\'t connected keep their songs, and Undo goes back 20 steps',
+  'New in 1.1.3: songs that can\'t be played are skipped instead of stopping the music',
+  'New in 1.1.3: use Euterpe entirely from the keyboard, and press F1 for the list of shortcuts',
   'New in 1.1.2: Next and Previous stay quick when you press them several times in a row',
   'New in 1.1.1: with the cover-art accent, colours blend into the next song\'s, in step with the crossfade',
   'Euterpe Pro: more formats, gapless playback, crossfade and a 10-band equalizer',
@@ -155,6 +161,48 @@ const releaseHighlights = [
 ];
 
 const releaseSections = [
+  {
+    title: 'Playlists and files in 1.1.3',
+    items: [
+      'A playlist on a drive that isn\'t connected keeps its songs, greyed out until the drive is back',
+      'Undo (Ctrl+Z) goes back 20 steps, one change at a time, and also covers removing, sorting, reordering and renaming',
+      'Refresh finds songs in subfolders and keeps songs that came from other folders',
+      'Playlists and settings are backed up every day, and a damaged file is never overwritten',
+      'Deleting always uses the Recycle Bin and only moves the playlist\'s own songs',
+      'Editing tags (Pro) checks that the audio is unchanged before it replaces a song'
+    ]
+  },
+  {
+    title: 'Playback in 1.1.3',
+    items: [
+      'Songs that can\'t be played are skipped, with a note, instead of stopping playback',
+      'Damaged files that could freeze or crash Euterpe are recognised and skipped',
+      'Euterpe opens without an audio device, and Pro carries on when headphones or speakers come back',
+      'Pro: no gap between MP3s, faster seeking in long songs, much less memory, and no distortion from loud crossfades or equalizer settings',
+      'Pro: the mini player no longer hides when an ordinary window is in front while something is full screen on another monitor'
+    ]
+  },
+  {
+    title: 'Downloader and lyrics in 1.1.3',
+    items: [
+      'Downloads can be cancelled, never overwrite a file, and count as done only when they are',
+      'Pasted cookies are forgotten when Euterpe closes unless you choose to keep them, and are then encrypted',
+      'Cookies that aren\'t in cookies.txt format are reported and not used',
+      'Lyrics must match the title, artist and length; a best guess is labelled and not saved',
+      'Closing Euterpe during a download no longer crashes',
+      'The downloader and lyrics are only in the download from this site, not in the Microsoft Store edition'
+    ]
+  },
+  {
+    title: 'Also new in 1.1.3',
+    items: [
+      'Keyboard use throughout: Space and Enter press the focused button, Delete takes a song off the playlist, typing jumps to a name, and F1 lists the shortcuts',
+      'Readable contrast in every theme, support for Windows high contrast, and names for screen readers',
+      'Euterpe remembers its window size and position, and the side panels fold away in narrow windows',
+      'A start screen for new users and a larger search box',
+      'Large libraries open faster: 50,000 songs in under 2 seconds instead of 9'
+    ]
+  },
   {
     title: 'Fixed in 1.1.2',
     items: [
@@ -663,10 +711,11 @@ function App() {
             <div className="container release-hero-grid">
               <div className="release-hero-copy">
                 <p className="eyebrow">Release notes</p>
-                <h1>Euterpe v1.1.2</h1>
+                <h1>Euterpe v{appVersion}</h1>
                 <p>
-                  1.1.2 makes Next and Previous quick even when you press them again and again. It builds on 1.1.1,
-                  which smoothed the cover-art colours between songs, and 1.1.0, which brought Euterpe Pro and media keys.
+                  1.1.3 is a stability release. Euterpe was tested with damaged files, missing drives and random use, and
+                  what broke was fixed. It also adds full keyboard use. These notes are for the Windows download from this
+                  site; the Microsoft Store edition is updated separately, through the Store.
                 </p>
                 <div className="hero-actions release-actions">
                   <a className="btn btn-primary" href={freeDownloadHref}>
@@ -681,8 +730,8 @@ function App() {
               <div className="release-hero-panel" aria-label="Release summary">
                 <div className="release-summary-card">
                   <span>Version</span>
-                  <strong>1.1.2</strong>
-                  <p>Released December 15, 2026, with everything from 1.1.1 and 1.1.0 below.</p>
+                  <strong>{appVersion}</strong>
+                  <p>Released {appReleaseDate}, with everything from 1.1.2, 1.1.1 and 1.1.0 below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
@@ -858,7 +907,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.2 • Euterpe Pro {price} once, no subscription</p>
+              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version {appVersion} • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -1068,6 +1117,9 @@ function App() {
                 <a className="btn btn-primary" href={freeDownloadHref}>
                   Download free for Windows
                 </a>
+                <p className="plan-footnote">
+                  Lyrics and the downloader come with this download. The separate Microsoft Store edition has neither.
+                </p>
               </article>
               <article className="release-section-card plan-card plan-card-pro">
                 <p className="eyebrow">Euterpe Pro</p>
@@ -1108,7 +1160,7 @@ function App() {
             <div className="release-facts" aria-label="At a glance">
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
-              <span>Version 1.1.2</span>
+              <span>Version {appVersion}</span>
               <span>Free download</span>
               <span>Euterpe Pro {price} once</span>
             </div>
