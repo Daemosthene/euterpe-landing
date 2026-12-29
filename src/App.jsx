@@ -272,13 +272,13 @@ const privacySummaryCards = [
   },
   {
     eyebrow: 'Data use',
-    title: 'Checkout and delivery only',
-    description: 'Purchase details are used to verify payment, deliver access, and respond to support.'
+    title: 'Purchases, support and basic counts',
+    description: 'Purchase details are used to verify payment, deliver access, and respond to support. We also count page views and downloads.'
   },
   {
     eyebrow: 'Retention',
     title: 'Minimal retention',
-    description: 'We keep only the records needed for fulfillment, support, and abuse prevention.'
+    description: 'We keep only the purchase records needed for fulfillment, support, and abuse prevention.'
   }
 ];
 
@@ -289,8 +289,9 @@ const privacySections = [
       'The email address you enter at checkout so we can complete purchase and support follow-up.',
       'Card and billing details are entered into Stripe’s checkout and handled under Stripe’s privacy policy. We never see your full card number.',
       'Stripe session and payment status data needed to verify your purchase and issue your licence key.',
-      'Downloading Euterpe is free and asks for no personal information. Basic server logs of download requests help us troubleshoot failures.',
-      'The website counts page views with Vercel Web Analytics: the page visited, the site that linked to it, and the country, browser and device type. It uses no cookies and does not identify you.'
+      'Downloading Euterpe is free and asks for no personal information. We count each download with its time, country, the site or campaign it came from, and whether it looked automated. The count does not include your IP address. Basic server logs of download requests help us troubleshoot failures.',
+      'The website counts page views with Vercel Web Analytics: the page visited, the site that linked to it, and the country, browser and device type. It uses no cookies and does not identify you.',
+      'If you start checkout, Stripe’s script is loaded and sets cookies (such as __stripe_mid and __stripe_sid) to prevent fraud. It is not loaded while you only browse.'
     ]
   },
   {
@@ -298,7 +299,8 @@ const privacySections = [
     items: [
       'To create the checkout session, verify payment, and show your Euterpe Pro licence key.',
       'To respond to support questions and billing requests.',
-      'To spot repeated failed downloads and keep the download working.'
+      'To spot repeated failed downloads and keep the download working.',
+      'To see how many people visit and download, and which sites and campaigns they come from.'
     ]
   },
   {
@@ -310,12 +312,25 @@ const privacySections = [
     ]
   },
   {
+    title: 'Euterpe for Windows, downloaded from this site',
+    items: [
+      'This section is about the Windows download from euterpeapp.com, free or with Euterpe Pro. The Microsoft Store edition has its own section below.',
+      'The app has no account, analytics, advertising, or tracking, and it sends us nothing. It goes online only to look up lyrics and to run downloads you start.',
+      'Lyrics: while the Lyrics tab is open, the app looks up the song that is playing if its lyrics are not saved yet, or if you refresh them. It sends the artist and title, or words from the file name, to LRCLIB (lrclib.net) and, if needed, to lyrics.ovh. Like any website, they can see your IP address, along with the name and version of the app. Your music files are never sent. If you do not open the Lyrics tab, nothing is looked up.',
+      'Lyrics that match are saved on your PC, normally in a .euterpe_lyrics folder next to your music.',
+      'Downloader: when you start a download, the app uses the open-source tool yt-dlp on your PC to connect directly to the site you linked to, such as YouTube, and to the servers that deliver its files. They can see your IP address and handle the request under their own privacy policies. Your links and downloads do not pass through us.',
+      'Cookies you add for the downloader are used only for your downloads. Pasted cookies are forgotten when the app closes unless you choose to remember them; they are then encrypted for your Windows account. If you choose a cookies file, the app remembers where it is. This describes version 1.1.3; earlier versions saved pasted cookies without encryption.',
+      'Your playlists, settings, listening history, logs, and licence key are stored in the .euterpe folder in your Windows user profile and are never uploaded. Delete that folder to remove them.',
+      'Your Euterpe Pro licence key contains the email address you used at checkout, so anyone you give the key to can read it. The app checks the key on your PC, without going online.'
+    ]
+  },
+  {
     title: 'Euterpe for iOS and Android',
     items: [
       'The mobile app does not collect, store, or share any personal information with us. It has no account, sign-in, analytics, advertising, or tracking.',
       'Songs and folders you import are copied into the app’s private storage on your device. Your library, playlists, cover art, and settings stay on your device and are never uploaded.',
       'The app does not connect to our servers or any other online service to work, so it plays your music fully offline.',
-      'Unlike the Windows app, the mobile app has no lyrics feature, so it never sends song titles or artist names to lyrics services such as LRCLIB or lyrics.ovh.',
+      'Unlike the Windows download from this site, the mobile app has no lyrics feature, so it never sends song titles or artist names to lyrics services such as LRCLIB or lyrics.ovh.',
       'The app reads only the files and folders you choose in your phone’s file picker. It uses background audio only to keep playing your music when the screen is off.',
       'Purchases are handled entirely by the Apple App Store or Google Play under their own privacy policies. We never see your payment details; the stores may share sales totals and, if you opt in to sharing diagnostics with them, anonymous crash reports with us.',
       'Deleting the app removes everything it stored on your device.'
@@ -819,8 +834,8 @@ function App() {
       <LegalPage
         routeTitle="Privacy Policy"
         eyebrow="Privacy policy"
-        title="How Euterpe handles purchase and support data"
-        intro="This page explains the small amount of information needed to verify payment, deliver the download, and respond to support requests."
+        title="How Euterpe handles your data"
+        intro="This page explains the small amount of information needed to verify payment and answer support requests, what this website counts, and when the app goes online."
         summaryCards={privacySummaryCards}
         sections={privacySections}
         checkoutRoute={checkoutRoute}
