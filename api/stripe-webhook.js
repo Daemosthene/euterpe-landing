@@ -43,8 +43,7 @@ export default async function handler(req, res) {
       const session = event.data.object;
       console.log('checkout.session.completed', {
         id: session.id,
-        payment_status: session.payment_status,
-        customer_email: session.customer_email
+        payment_status: session.payment_status
       });
     }
 

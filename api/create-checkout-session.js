@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
 
 function isValidEmailAddress(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function parseBody(body) {
@@ -13,7 +13,7 @@ function parseBody(body) {
 
   if (typeof body === 'string') {
     try {
-      return JSON.parse(body);
+      return JSON.parse(body) || {};
     } catch {
       return {};
     }
