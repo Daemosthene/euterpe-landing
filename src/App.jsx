@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { loadStripe } from '@stripe/stripe-js';
+// The "pure" build adds Stripe's script to the page only when loadStripe is called.
+import { loadStripe } from '@stripe/stripe-js/pure';
 import Aurora from './blocks/Backgrounds/Aurora/Aurora';
+import { appVersion, releaseDate, updateNotes } from './release';
 import './App.css';
 
 const releaseNotesRoute = '#releases';
@@ -9,10 +11,21 @@ const checkoutRoute = '#checkout';
 const checkoutSuccessRoute = '#checkout/success';
 const privacyRoute = '#privacy';
 const termsRoute = '#terms';
+const lostKeyRoute = '#lost-key';
 const supportEmail = 'support@euterpeapp.com';
 const publisherName = 'Euterpe Project';
 // Display price only. Checkout charges whatever Stripe price STRIPE_PRICE_ID points to.
 const price = '$4.99';
+// Turn this off while the site cannot send email (see api/resend-key.js). It hides every mention of
+// email delivery, the "Lost your key?" page and the links to it.
+const keyEmailsEnabled = true;
+// Euterpe looks for a file with exactly this name next to Euterpe.exe.
+const keyFileName = 'Euterpe-Pro-key.txt';
+// The version itself is in release.js, which also makes version.json.
+const appReleaseDate = new Date(`${releaseDate}T00:00:00Z`).toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC'
+});
 // Free download of the same exe; a Pro licence key unlocks Pro in it (see api/download.js).
 const freeDownloadHref = '/api/download';
 const pricingRoute = '#pricing';
@@ -30,7 +43,17 @@ const screenshotSrcSet = (name) =>
   `/screenshots/${name}.webp ${screenshotWidth}w, /screenshots/${name}@2x.webp ${screenshotWidth * 2}w, ` +
   `/screenshots/${name}@3x.webp ${screenshotWidth * 3}w`;
 const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
+// Stripe's script sets cookies, so it is loaded when someone starts checkout, never while they browse.
+let stripePromise = null;
+function getStripe() {
+  if (!stripePromise) {
+    stripePromise = loadStripe(stripePublishableKey).catch((error) => {
+      stripePromise = null; // let the next click try again
+      throw error;
+    });
+  }
+  return stripePromise;
+}
 
 const heroBenefits = [
   { icon: 'library', label: 'Local library first' },
@@ -53,7 +76,7 @@ const whyCards = [
   {
     icon: 'bolt',
     title: 'No account, no ads',
-    description: 'Nothing to sign up for and no analytics. It only goes online to look up lyrics and run your downloads.'
+    description: 'Nothing to sign up for and no analytics. It goes online only for lyrics, your downloads and, if you turn it on, a daily update check.'
   },
   {
     icon: 'playlist',
@@ -81,7 +104,7 @@ const featureRows = [
     eyebrow: 'Lyrics',
     title: 'Lyrics that stay with your music',
     description:
-      'Euterpe finds lyrics for the song that is playing and saves them, so they are there next time, even offline.',
+      'Euterpe finds lyrics for the song that is playing and saves the ones that match, so they are there next time, even offline.',
     points: [
       'Checks more than one lyrics source for a better match',
       'Search inside the lyrics with Ctrl+F and adjust the text size',
@@ -129,11 +152,13 @@ const keyboardShortcuts = [
   { label: 'Mini player (Pro)', keys: ['Ctrl', 'Shift', 'E'] },
   { label: 'Search', keys: ['Ctrl', 'F'] },
   { label: 'Copy / paste songs', keys: ['Ctrl', 'C / V'] },
-  { label: 'Undo last move', keys: ['Ctrl', 'Z'] },
+  { label: 'Undo', keys: ['Ctrl', 'Z'] },
   { label: 'Rename song', keys: ['F2'] }
 ];
 
 const releaseHighlights = [
+  // The same lines the app shows when it finds this version.
+  ...updateNotes.map((note) => `New in ${appVersion}: ${note[0].toLowerCase()}${note.slice(1)}`),
   'New in 1.1.2: Next and Previous stay quick when you press them several times in a row',
   'New in 1.1.1: with the cover-art accent, colours blend into the next song\'s, in step with the crossfade',
   'Euterpe Pro: more formats, gapless playback, crossfade and a 10-band equalizer',
@@ -144,6 +169,53 @@ const releaseHighlights = [
 ];
 
 const releaseSections = [
+  {
+    title: 'Playlists and files in 1.1.3',
+    items: [
+      'A playlist on a drive that isn\'t connected keeps its songs, greyed out until the drive is back',
+      'Undo (Ctrl+Z) goes back 20 steps, one change at a time, and also covers removing, sorting, reordering and renaming',
+      'Refresh finds songs in subfolders and keeps songs that came from other folders',
+      'Playlists and settings are backed up every day, and a damaged file is never overwritten',
+      'Deleting always uses the Recycle Bin and only moves the playlist\'s own songs',
+      'Editing tags (Pro) checks that the audio is unchanged before it replaces a song'
+    ]
+  },
+  {
+    title: 'Playback in 1.1.3',
+    items: [
+      'Songs that can\'t be played are skipped, with a note, instead of stopping playback',
+      'Damaged files that could freeze or crash Euterpe are recognised and skipped',
+      'Euterpe opens without an audio device, and Pro carries on when headphones or speakers come back',
+      'Pro: no gap between MP3s, faster seeking in long songs, much less memory, and no distortion from loud crossfades or equalizer settings',
+      'Pro: the mini player no longer hides when an ordinary window is in front while something is full screen on another monitor'
+    ]
+  },
+  {
+    title: 'Downloader and lyrics in 1.1.3',
+    items: [
+      'Downloads can be cancelled, never overwrite a file, and count as done only when they are',
+      'Pasted cookies are forgotten when Euterpe closes unless you choose to keep them, and are then encrypted',
+      'Cookies that aren\'t in cookies.txt format are reported and not used',
+      'Lyrics must match the title, artist and length; a best guess is labelled and not saved',
+      'Closing Euterpe during a download no longer crashes',
+      'The downloader, lyrics and update check are only in the download from this site, not in the Microsoft Store edition'
+    ]
+  },
+  {
+    title: 'Also new in 1.1.3',
+    items: [
+      'Optional update check: if you agree, Euterpe looks for a new version once a day and tells you. You choose whether to download it',
+      'Pro: keep the key file from your purchase next to Euterpe.exe, and Pro is on when you open it',
+      ...(keyEmailsEnabled
+        ? ['Pro: your licence key also comes by email, and "Lost your key?" on this site sends it again']
+        : []),
+      'Keyboard use throughout: Space and Enter press the focused button, Delete takes a song off the playlist, typing jumps to a name, and F1 lists the shortcuts',
+      'Readable contrast in every theme, support for Windows high contrast, and names for screen readers',
+      'Euterpe remembers its window size and position, and the side panels fold away in narrow windows',
+      'A start screen for new users and a larger search box',
+      'Large libraries open faster: 50,000 songs in under 2 seconds instead of 9'
+    ]
+  },
   {
     title: 'Fixed in 1.1.2',
     items: [
@@ -213,13 +285,13 @@ const privacySummaryCards = [
   },
   {
     eyebrow: 'Data use',
-    title: 'Checkout and delivery only',
-    description: 'Purchase details are used to verify payment, deliver access, and respond to support.'
+    title: 'Purchases, support and basic counts',
+    description: 'Purchase details are used to verify payment, deliver access, and respond to support. We also count page views and downloads.'
   },
   {
     eyebrow: 'Retention',
     title: 'Minimal retention',
-    description: 'We keep only the records needed for fulfillment, support, and abuse prevention.'
+    description: 'We keep only the purchase records needed for fulfillment, support, and abuse prevention.'
   }
 ];
 
@@ -230,16 +302,23 @@ const privacySections = [
       'The email address you enter at checkout so we can complete purchase and support follow-up.',
       'Card and billing details are entered into Stripe’s checkout and handled under Stripe’s privacy policy. We never see your full card number.',
       'Stripe session and payment status data needed to verify your purchase and issue your licence key.',
-      'Downloading Euterpe is free and asks for no personal information. Basic server logs of download requests help us troubleshoot failures.',
-      'The website counts page views with Vercel Web Analytics: the page visited, the site that linked to it, and the country, browser and device type. It uses no cookies and does not identify you.'
+      ...(keyEmailsEnabled
+        ? [
+            'When you buy Euterpe Pro, or ask us to send your key again, we email your licence key to the address used at checkout. The email is sent through Resend, an email provider, which receives that address and the key. We send it only for a purchase or when asked, never as a newsletter.'
+          ]
+        : []),
+      'Downloading Euterpe is free and asks for no personal information. We count each download with its time, country, the site or campaign it came from, and whether it looked automated. The count does not include your IP address. Basic server logs of download requests help us troubleshoot failures.',
+      'The website counts page views with Vercel Web Analytics: the page visited, the site that linked to it, and the country, browser and device type. It uses no cookies and does not identify you.',
+      'If you start checkout, Stripe’s script is loaded and sets cookies (such as __stripe_mid and __stripe_sid) to prevent fraud. It is not loaded while you only browse.'
     ]
   },
   {
     title: 'How we use information',
     items: [
-      'To create the checkout session, verify payment, and show your Euterpe Pro licence key.',
+      `To create the checkout session, verify payment, and show${keyEmailsEnabled ? ' and email' : ''} your Euterpe Pro licence key.`,
       'To respond to support questions and billing requests.',
-      'To spot repeated failed downloads and keep the download working.'
+      'To spot repeated failed downloads and keep the download working.',
+      'To see how many people visit and download, and which sites and campaigns they come from.'
     ]
   },
   {
@@ -251,21 +330,36 @@ const privacySections = [
     ]
   },
   {
-    title: 'Euterpe for iOS and Android',
+    title: 'Euterpe for Windows, downloaded from this site',
     items: [
-      'The mobile app does not collect, store, or share any personal information with us. It has no account, sign-in, analytics, advertising, or tracking.',
-      'Songs and folders you import are copied into the app’s private storage on your device. Your library, playlists, cover art, and settings stay on your device and are never uploaded.',
-      'The app does not connect to our servers or any other online service to work, so it plays your music fully offline.',
-      'Unlike the Windows app, the mobile app has no lyrics feature, so it never sends song titles or artist names to lyrics services such as LRCLIB or lyrics.ovh.',
-      'The app reads only the files and folders you choose in your phone’s file picker. It uses background audio only to keep playing your music when the screen is off.',
-      'Purchases are handled entirely by the Apple App Store or Google Play under their own privacy policies. We never see your payment details; the stores may share sales totals and, if you opt in to sharing diagnostics with them, anonymous crash reports with us.',
-      'Deleting the app removes everything it stored on your device.'
+      'This section is about the Windows download from euterpeapp.com, free or with Euterpe Pro. The Microsoft Store edition has its own section below.',
+      'The app has no account, analytics, advertising, or tracking. It goes online only to look up lyrics, to run downloads you start and, if you agree to it, to check for updates.',
+      'Update check: this is off until you agree to it, and you can turn it off again at any time. While it is on, the app fetches a small file from this site once a day to see whether there is a new version. Like any visit, that shows our web host your IP address, along with the version of the app. Nothing else is sent. Versions before 1.1.3 have no update check.',
+      'Lyrics: while the Lyrics tab is open, the app looks up the song that is playing if its lyrics are not saved yet, or if you refresh them. It sends the artist and title, or words from the file name, to LRCLIB (lrclib.net) and, if needed, to lyrics.ovh. Like any website, they can see your IP address, along with the name and version of the app. Your music files are never sent. If you do not open the Lyrics tab, nothing is looked up.',
+      'Lyrics that match are saved on your PC, normally in a .euterpe_lyrics folder next to your music.',
+      'Downloader: when you start a download, the app uses the open-source tool yt-dlp on your PC to connect directly to the site you linked to, such as YouTube, and to the servers that deliver its files. They can see your IP address and handle the request under their own privacy policies. Your links and downloads do not pass through us.',
+      'Cookies you add for the downloader are used only for your downloads. Pasted cookies are forgotten when the app closes unless you choose to remember them; they are then encrypted for your Windows account. If you choose a cookies file, the app remembers where it is. This describes version 1.1.3; earlier versions saved pasted cookies without encryption.',
+      'Your playlists, settings, listening history, logs, and licence key are stored in the .euterpe folder in your Windows user profile and are never uploaded. Delete that folder to remove them.',
+      'Your Euterpe Pro licence key contains the email address you used at checkout, so anyone you give the key to can read it. The same goes for the key file, Euterpe-Pro-key.txt. The app checks the key on your PC, without going online.'
+    ]
+  },
+  {
+    title: 'Euterpe for iOS and Android (not available yet)',
+    items: [
+      'The mobile app is not available yet. This section describes how it is planned to work, and will apply when the app is released.',
+      'The mobile app will not collect, store, or share any personal information with us. It will have no account, sign-in, analytics, advertising, or tracking.',
+      'Songs and folders you import will be copied into the app’s private storage on your device. Your library, playlists, cover art, and settings will stay on your device and will not be uploaded.',
+      'The app will not connect to our servers or any other online service, so it will play your music fully offline.',
+      'Unlike the Windows download from this site, the mobile app will have no lyrics feature, so it will not send song titles or artist names to lyrics services such as LRCLIB or lyrics.ovh.',
+      'The app will read only the files and folders you choose in your phone’s file picker. It will use background audio only to keep playing your music when the screen is off.',
+      'Purchases will be handled entirely by the Apple App Store or Google Play under their own privacy policies. We will not see your payment details; the stores may share sales totals and, if you opt in to sharing diagnostics with them, anonymous crash reports with us.',
+      'Deleting the app will remove everything it stored on your device.'
     ]
   },
   {
     title: 'Euterpe from the Microsoft Store',
     items: [
-      'The Microsoft Store edition plays music from folders you choose. It has no lyrics lookup and no downloader, and it does not connect to the internet.',
+      'The Microsoft Store edition plays music from folders you choose. It has no lyrics lookup, no downloader and no update check, and it does not connect to the internet.',
       'It does not collect, store, or share any personal information with us. It has no account, analytics, advertising, or tracking.',
       'Your playlists and settings are stored in the .euterpe folder in your Windows user profile. Uninstalling the app leaves that folder in place; delete it to remove your playlists and settings too.',
       'Purchases, refunds, and receipts are handled by Microsoft under its own privacy policy. We never see your payment details.'
@@ -289,8 +383,8 @@ const termsSummaryCards = [
   },
   {
     eyebrow: 'Refunds',
-    title: 'By email or through your app store',
-    description: 'Windows: email the support inbox with your order details. Mobile: request refunds from Google Play or the App Store.'
+    title: 'By email, or through Microsoft',
+    description: 'Windows download: email the support inbox with your order details. Microsoft Store edition: request a refund from Microsoft.'
   },
   {
     eyebrow: 'Publisher',
@@ -326,14 +420,14 @@ const termsSections = [
     ]
   },
   {
-    title: 'Euterpe for iOS and Android',
+    title: 'Euterpe for iOS and Android (not available yet)',
     items: [
-      'The mobile app is sold through Google Play and the Apple App Store as a one-time purchase. It has no subscriptions or in-app purchases.',
-      'Your purchase is tied to the store account you bought it with, and you can install the app on your devices under that store\u2019s rules for purchased apps.',
-      'Payment, refunds and receipts are handled by the store you bought from, under its refund policy. Request a refund from Google Play or Apple directly.',
-      `For help with the app itself, contact ${supportEmail}.`,
-      'Euterpe plays music you already have. You are responsible for having the right to use the files you import. The app does not provide, sell or stream music.',
-      'Updates are delivered through the app store. The Windows license and the mobile app are separate purchases.'
+      'The mobile app is not available yet, and there is nothing to buy or download. The terms in this section will apply when it is released.',
+      'The mobile app will be sold through Google Play and the Apple App Store as a one-time purchase, with no subscriptions or in-app purchases.',
+      'Your purchase will be tied to the store account you buy it with, and you will be able to install the app on your devices under that store\u2019s rules for purchased apps.',
+      'Payment, refunds and receipts will be handled by the store you buy from, under its refund policy. You will request a refund from Google Play or Apple directly.',
+      'Euterpe plays music you already have. You will be responsible for having the right to use the files you import. The app will not provide, sell or stream music.',
+      'Updates will be delivered through the app store. Euterpe Pro for Windows does not include the mobile app, which will be a separate purchase.'
     ]
   },
   {
@@ -341,7 +435,7 @@ const termsSections = [
     items: [
       'The Microsoft Store edition is sold by Microsoft as a one-time purchase and is installed and updated through the Store.',
       'Refunds for Store purchases are handled by Microsoft under its refund policy.',
-      'The Store edition does not include the lyrics view or the downloader found in the free Windows download on this site. Euterpe Pro for Windows and the Store edition are separate purchases.',
+      'The Store edition does not include the lyrics view, the downloader or the update check found in the free Windows download on this site. Euterpe Pro for Windows and the Store edition are separate purchases.',
       `For help with the app itself, contact ${supportEmail}.`
     ]
   },
@@ -376,6 +470,10 @@ function getRouteFromHash() {
 
   if (hashPath === checkoutRoute || hashPath === checkoutSuccessRoute) {
     return 'checkout';
+  }
+
+  if (keyEmailsEnabled && hashPath === lostKeyRoute) {
+    return 'lost-key';
   }
 
   return 'home';
@@ -628,6 +726,8 @@ function App() {
       document.title = 'Euterpe | Terms';
     } else if (route === 'checkout') {
       document.title = 'Euterpe | Checkout';
+    } else if (route === 'lost-key') {
+      document.title = 'Euterpe | Lost your key?';
     } else {
       document.title = 'Euterpe | Music Player';
     }
@@ -652,10 +752,11 @@ function App() {
             <div className="container release-hero-grid">
               <div className="release-hero-copy">
                 <p className="eyebrow">Release notes</p>
-                <h1>Euterpe v1.1.2</h1>
+                <h1>Euterpe v{appVersion}</h1>
                 <p>
-                  1.1.2 makes Next and Previous quick even when you press them again and again. It builds on 1.1.1,
-                  which smoothed the cover-art colours between songs, and 1.1.0, which brought Euterpe Pro and media keys.
+                  1.1.3 is a stability release. Euterpe was tested with damaged files, missing drives and random use, and
+                  what broke was fixed. It also adds full keyboard use. These notes are for the Windows download from this
+                  site; the Microsoft Store edition is updated separately, through the Store.
                 </p>
                 <div className="hero-actions release-actions">
                   <a className="btn btn-primary" href={freeDownloadHref}>
@@ -670,8 +771,8 @@ function App() {
               <div className="release-hero-panel" aria-label="Release summary">
                 <div className="release-summary-card">
                   <span>Version</span>
-                  <strong>1.1.2</strong>
-                  <p>Released December 15, 2026, with everything from 1.1.1 and 1.1.0 below.</p>
+                  <strong>{appVersion}</strong>
+                  <p>Released {appReleaseDate}, with everything from 1.1.2, 1.1.1 and 1.1.0 below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
@@ -759,8 +860,8 @@ function App() {
       <LegalPage
         routeTitle="Privacy Policy"
         eyebrow="Privacy policy"
-        title="How Euterpe handles purchase and support data"
-        intro="This page explains the small amount of information needed to verify payment, deliver the download, and respond to support requests."
+        title="How Euterpe handles your data"
+        intro="This page explains the small amount of information needed to verify payment and answer support requests, what this website counts, and when the app goes online."
         summaryCards={privacySummaryCards}
         sections={privacySections}
         checkoutRoute={checkoutRoute}
@@ -777,7 +878,7 @@ function App() {
         routeTitle="Terms"
         eyebrow="Terms of sale"
         title="Purchase terms, refund review, and license notes"
-        intro="These terms describe the one-time purchase, refunds, and the license for the Windows download, the Microsoft Store edition, and the iOS and Android apps."
+        intro="These terms describe the one-time purchase, refunds, and the license for the Windows download and the Microsoft Store edition. The mobile app is not available yet; its section will apply when it is released."
         summaryCards={termsSummaryCards}
         sections={termsSections}
         checkoutRoute={checkoutRoute}
@@ -799,6 +900,21 @@ function App() {
           termsRoute={termsRoute}
           supportEmail={supportEmail}
         />
+        <SiteFooter
+          checkoutRoute={checkoutRoute}
+          releaseNotesRoute={releaseNotesRoute}
+          privacyRoute={privacyRoute}
+          termsRoute={termsRoute}
+        />
+      </div>
+    );
+  }
+
+  if (route === 'lost-key') {
+    return (
+      <div className="landing-page checkout-page">
+        <CheckoutHeader />
+        <LostKeyPage />
         <SiteFooter
           checkoutRoute={checkoutRoute}
           releaseNotesRoute={releaseNotesRoute}
@@ -847,7 +963,7 @@ function App() {
                 </a>
               </div>
 
-              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version 1.1.2 • Euterpe Pro {price} once, no subscription</p>
+              <p className="hero-meta">Free • Windows 10+ • 64-bit • Version {appVersion} • Euterpe Pro {price} once, no subscription</p>
 
               <ul className="benefits-row" aria-label="Key benefits">
                 {heroBenefits.map((benefit) => (
@@ -1047,7 +1163,7 @@ function App() {
             <div className="release-section-grid plans-grid">
               <article className="release-section-card plan-card">
                 <p className="eyebrow">Euterpe</p>
-                <h2 className="plan-price">Free</h2>
+                <h3 className="plan-price">Free</h3>
                 <p className="plan-note">No payment, no account, no time limit.</p>
                 <ul>
                   {freeFeatures.map((item) => (
@@ -1057,10 +1173,13 @@ function App() {
                 <a className="btn btn-primary" href={freeDownloadHref}>
                   Download free for Windows
                 </a>
+                <p className="plan-footnote">
+                  Lyrics and the downloader come with this download. The separate Microsoft Store edition has neither.
+                </p>
               </article>
               <article className="release-section-card plan-card plan-card-pro">
                 <p className="eyebrow">Euterpe Pro</p>
-                <h2 className="plan-price">{price} <span>once</span></h2>
+                <h3 className="plan-price">{price} <span>once</span></h3>
                 <p className="plan-note">Everything in Free, plus:</p>
                 <ul>
                   {proFeatures.map((item) => (
@@ -1097,7 +1216,7 @@ function App() {
             <div className="release-facts" aria-label="At a glance">
               <span>Windows 10 or newer</span>
               <span>64-bit</span>
-              <span>Version 1.1.2</span>
+              <span>Version {appVersion}</span>
               <span>Free download</span>
               <span>Euterpe Pro {price} once</span>
             </div>
@@ -1112,8 +1231,8 @@ function App() {
             <p className="about-text">
               Euterpe is a music player for people who keep their own music. Point it at a folder and it becomes a
               playlist; everything plays from your own drive, with no account and nothing to stream. It is named after
-              the Greek muse of music. Euterpe is free to download, Euterpe Pro is a one-time purchase, and an Android
-              version is on the way.
+              the Greek muse of music. Euterpe is free to download, Euterpe Pro is a one-time purchase. An Android
+              version is in the works, but it isn't out yet.
             </p>
           </div>
         </section>
@@ -1233,6 +1352,9 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
   const [verificationMessage, setVerificationMessage] = useState('');
   const [licenseKey, setLicenseKey] = useState('');
   const [licenseCopied, setLicenseCopied] = useState(false);
+  // The text of the key file. Empty when the server is older and does not send one.
+  const [keyFile, setKeyFile] = useState('');
+  const [downloadsStarted, setDownloadsStarted] = useState(false);
   const [verificationAttempt, setVerificationAttempt] = useState(0);
   const checkoutMountRef = useRef(null);
   const embeddedCheckoutRef = useRef(null);
@@ -1309,6 +1431,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
 
         setIsPaymentVerified(true);
         setLicenseKey(typeof result.licenseKey === 'string' ? result.licenseKey : '');
+        setKeyFile(typeof result.keyFile === 'string' ? result.keyFile : '');
       } catch (error) {
         if (!cancelled) {
           setIsPaymentVerified(false);
@@ -1349,6 +1472,19 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
     setTimeout(() => setLicenseCopied(false), 4000);
   };
 
+  const saveKeyFile = () => {
+    const url = URL.createObjectURL(new Blob([keyFile], { type: 'text/plain' }));
+    clickDownloadLink(url, keyFileName);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+
+  const handleDownloadPro = () => {
+    saveKeyFile();
+    // A moment later, because some browsers drop the first of two downloads started together.
+    setTimeout(() => clickDownloadLink(freeDownloadHref), 500);
+    setDownloadsStarted(true);
+  };
+
   const handleRetryVerification = () => {
     if (isVerifyingPayment) {
       return;
@@ -1364,7 +1500,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
       return;
     }
 
-    if (!stripePromise) {
+    if (!stripePublishableKey) {
       setCheckoutError('Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY and redeploy.');
       return;
     }
@@ -1375,6 +1511,9 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
         embeddedCheckoutRef.current.destroy();
         embeddedCheckoutRef.current = null;
       }
+
+      const stripeLoading = getStripe();
+      stripeLoading.catch(() => {}); // reported below, unless creating the session fails first
 
       const response = await fetch('/api/create-checkout-session', {
         method: 'POST',
@@ -1389,7 +1528,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
         throw new Error(result.error || 'Could not start checkout session.');
       }
 
-      const stripe = await stripePromise;
+      const stripe = await stripeLoading;
       if (!stripe) {
         throw new Error('Stripe failed to initialize.');
       }
@@ -1429,7 +1568,9 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
             <p>
               {isSuccessView
                 ? isPaymentVerified
-                  ? 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
+                  ? keyFile
+                    ? 'Download Euterpe Pro for Windows. Your key comes with it.'
+                    : 'Copy your Euterpe Pro licence key, or download Euterpe for Windows.'
                   : `If you were charged and don't see your key, email ${supportEmail} and we'll sort it out.`
                 : 'Secure Stripe checkout for Euterpe Pro on Windows.'}
             </p>
@@ -1441,7 +1582,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
             )}
           </div>
 
-          <div className="checkout-grid">
+          <div className={`checkout-grid${isSuccessView ? ' is-success' : ''}`}>
             <article className="checkout-card order-card" aria-label="Order summary">
               <h2>Your order</h2>
 
@@ -1478,29 +1619,63 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
               </div>
 
               {isSuccessView ? (
-                <div className="checkout-form" role="status">
-                  {isVerifyingPayment ? (
-                    <p className="checkout-disclaimer">Verifying payment status...</p>
-                  ) : null}
-
-                  {verificationMessage ? (
-                    <p className="checkout-placeholder-note">{verificationMessage}</p>
-                  ) : null}
+                <div className="checkout-form">
+                  <div role="status">
+                    {isVerifyingPayment ? (
+                      <p className="checkout-disclaimer">Verifying payment status...</p>
+                    ) : null}
+                    {verificationMessage ? (
+                      <p className="checkout-placeholder-note">{verificationMessage}</p>
+                    ) : null}
+                    {isPaymentVerified ? (
+                      <p className="checkout-disclaimer">Payment verified. Thank you!</p>
+                    ) : null}
+                  </div>
 
                   {isPaymentVerified ? (
                     <>
-                      <p className="checkout-disclaimer">
-                        Payment verified. Thank you!
-                      </p>
+                      {keyFile ? (
+                        <div className="pro-download">
+                          <button type="button" className="btn btn-primary checkout-submit" onClick={handleDownloadPro}>
+                            Download Euterpe Pro
+                          </button>
+                          <p className="checkout-disclaimer" role="status">
+                            {downloadsStarted
+                              ? 'Two downloads started: your key file and Euterpe.exe. If your browser asks, allow both. If one is missing, use its link below.'
+                              : 'This saves two files. If your browser asks, allow both.'}
+                          </p>
+                          <p className="pro-download-links">
+                            <span>Or one at a time:</span>
+                            <button type="button" className="text-link" onClick={saveKeyFile}>Key file</button>
+                            <a className="text-link" href={freeDownloadHref}>Euterpe.exe</a>
+                          </p>
+                          <ol className="pro-steps">
+                            <li>Keep both files in the same folder: <strong>{keyFileName}</strong> and <strong>Euterpe.exe</strong>.</li>
+                            <li>Open Euterpe.</li>
+                            <li>Pro is on.</li>
+                          </ol>
+                          <p className="checkout-disclaimer">
+                            Already have Euterpe {appVersion} or newer? Put the key file in the same folder as your Euterpe.exe and open it again. Or click <strong>Upgrade to Pro</strong> in the app and paste the key below.
+                          </p>
+                        </div>
+                      ) : null}
                       {licenseKey ? (
                         <div className="license-block">
                           <label htmlFor="license-key">Your Euterpe Pro licence key</label>
                           <textarea id="license-key" className="license-key" readOnly rows={4} value={licenseKey} spellCheck={false} onFocus={(event) => event.target.select()} />
-                          <button type="button" className="btn btn-primary checkout-submit" onClick={handleCopyLicense}>
+                          <button type="button" className={`btn ${keyFile ? 'btn-secondary' : 'btn-primary'} checkout-submit`} onClick={handleCopyLicense}>
                             {licenseCopied === 'copied' ? 'Copied' : licenseCopied === 'select' ? 'Selected: press Ctrl+C' : 'Copy licence key'}
                           </button>
+                          {keyEmailsEnabled ? (
+                            <p className="checkout-disclaimer">We also email your key to the address you used at checkout.</p>
+                          ) : null}
                           <p className="checkout-disclaimer" aria-live="polite">
-                            Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed. Keep the key somewhere safe: you will need it if you reinstall Euterpe. You can also bookmark this page to see the key again; anyone with its address can see it too, so keep it private.
+                            {keyFile ? null : (
+                              <>
+                                Already have Euterpe? Open it, click <strong>Upgrade to Pro</strong> at the top right, paste the key and choose Activate. No new download needed.{' '}
+                              </>
+                            )}
+                            Keep the key somewhere safe: you will need it if you reinstall Euterpe. You can also bookmark this page to see the key again; anyone with its address can see it too, so keep it private.
                           </p>
                         </div>
                       ) : (
@@ -1514,12 +1689,14 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                         <a href={termsRoute}>Terms and refund policy</a>
                         <a href={`mailto:${supportEmail}`}>Contact support</a>
                       </div>
-                      <a
-                        className={`btn ${licenseKey ? 'btn-secondary' : 'btn-primary'} checkout-submit`}
-                        href={freeDownloadHref}
-                      >
-                        {licenseKey ? 'Or download Euterpe.exe' : 'Download Euterpe.exe'}
-                      </a>
+                      {keyFile ? null : (
+                        <a
+                          className={`btn ${licenseKey ? 'btn-secondary' : 'btn-primary'} checkout-submit`}
+                          href={freeDownloadHref}
+                        >
+                          {licenseKey ? 'Or download Euterpe.exe' : 'Download Euterpe.exe'}
+                        </a>
+                      )}
                     </>
                   ) : (
                     <>
@@ -1570,6 +1747,12 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
                     Secure checkout is handled by Stripe. Card and wallet options appear in the embedded form.
                   </p>
 
+                  {keyEmailsEnabled ? (
+                    <p className="checkout-disclaimer">
+                      Already bought Euterpe Pro? <a className="text-link" href={lostKeyRoute}>Lost your key?</a>
+                    </p>
+                  ) : null}
+
                   <div className="checkout-flow-links" aria-label="Release and support links">
                     <a href={releaseNotesRoute}>View release notes</a>
                     <a href={privacyRoute}>Privacy policy</a>
@@ -1594,7 +1777,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
             </article>
             <article className="trust-item">
               <h3>Instant access</h3>
-              <p>Your licence key appears as soon as payment is verified. Paste it into Euterpe to unlock Pro.</p>
+              <p>Your licence key and download appear as soon as payment is verified.</p>
             </article>
             <article className="trust-item">
               <h3>Windows ready</h3>
@@ -1605,6 +1788,126 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
           <div className="checkout-alt-links">
             <a href="#top">Return to home</a>
             <a href={releaseNotesRoute}>View release notes</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// Starts a download the way a click on a link does, without leaving the page.
+function clickDownloadLink(href, fileName) {
+  const link = document.createElement('a');
+  link.href = href;
+  if (fileName) {
+    link.download = fileName;
+  }
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+const lostKeyMessages = {
+  sent: "If a purchase was made with that address, we've sent the key to it. Check spam too.",
+  invalid: 'Enter a full email address, like you@example.com.',
+  busy: 'Too many requests just now. Wait a few minutes and try again.',
+  offline: "We couldn't reach the site. Check your internet connection and try again.",
+  failed: `Something went wrong on our side. Try again in a few minutes, or email ${supportEmail}.`
+};
+
+function LostKeyPage() {
+  const [email, setEmail] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [result, setResult] = useState('');
+  const headingRef = useRef(null);
+  const inputRef = useRef(null);
+  const isError = Boolean(result) && result !== 'sent';
+
+  // The link that led here is gone, so start keyboard and screen-reader users at the top of this page.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isSending) {
+      return;
+    }
+
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setResult('invalid');
+      inputRef.current?.focus();
+      return;
+    }
+
+    setResult('');
+    setIsSending(true);
+    let outcome;
+    try {
+      const response = await fetch('/api/resend-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: address }),
+        signal: AbortSignal.timeout(30000)
+      });
+      if (response.ok) {
+        outcome = 'sent';
+      } else if (response.status === 400) {
+        outcome = 'invalid';
+      } else {
+        outcome = response.status === 429 ? 'busy' : 'failed';
+      }
+    } catch {
+      outcome = 'offline';
+    }
+    setIsSending(false);
+    setResult(outcome);
+    if (outcome === 'invalid') {
+      inputRef.current?.focus();
+    }
+  };
+
+  return (
+    <main className="checkout-main" id="top">
+      <section className="section checkout-section">
+        <div className="container checkout-shell lost-key-shell">
+          <a className="checkout-back" href={checkoutRoute}>Back to checkout</a>
+
+          <div className="checkout-intro">
+            <h1 ref={headingRef} tabIndex={-1}>Lost your key?</h1>
+            <p>Enter the email address you used when you bought Euterpe Pro on this site, and we'll send your key again.</p>
+          </div>
+
+          <div className="checkout-card">
+            <form className="checkout-form lost-key-form" onSubmit={handleSubmit} noValidate>
+              <label>
+                Email used at checkout
+                <input
+                  ref={inputRef}
+                  type="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  aria-invalid={result === 'invalid'}
+                  aria-describedby="lost-key-result"
+                />
+              </label>
+              <button type="submit" className="btn btn-primary checkout-submit" aria-disabled={isSending}>
+                {isSending ? 'Sending...' : 'Send my key'}
+              </button>
+              <p
+                id="lost-key-result"
+                className={isError ? 'checkout-placeholder-note' : 'lost-key-sent'}
+                role="status"
+              >
+                {result ? lostKeyMessages[result] : ''}
+              </p>
+              <p className="checkout-disclaimer">
+                No longer have that address? Email <a className="text-link" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+              </p>
+            </form>
           </div>
         </div>
       </section>
@@ -1713,6 +2016,7 @@ function SiteFooter({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRoute
           <h3>Support</h3>
           <a href={`mailto:${supportEmail}`}>Contact Support</a>
           <a href={`mailto:${supportEmail}?subject=Euterpe%20Issue`}>Report an Issue</a>
+          {keyEmailsEnabled ? <a href={lostKeyRoute}>Lost your key?</a> : null}
         </div>
 
         <div className="footer-column">

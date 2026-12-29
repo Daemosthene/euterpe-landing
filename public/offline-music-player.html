@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://www.euterpeapp.com/offline-music-player">
   <meta property="og:title" content="An offline music player for Windows, with no account">
   <meta property="og:description" content="Play the music you own, without an internet connection, a sign-up or ads.">
-  <meta property="og:image" content="https://www.euterpeapp.com/og-image.png">
+  <meta property="og:image" content="https://www.euterpeapp.com/og-image-v2.png">
   <meta name="twitter:card" content="summary_large_image">
 
   <script type="application/ld+json">
@@ -27,7 +27,7 @@
     "operatingSystem": "Windows 10, Windows 11 (64-bit)",
     "url": "https://www.euterpeapp.com/",
     "downloadUrl": "https://www.euterpeapp.com/api/download",
-    "image": "https://www.euterpeapp.com/og-image.png",
+    "image": "https://www.euterpeapp.com/og-image-v2.png",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -37,13 +37,13 @@
     "@type": "FAQPage",
     "mainEntity": [
       { "@type": "Question", "name": "Does Euterpe need an internet connection?",
-        "acceptedAnswer": { "@type": "Answer", "text": "No. Playback, playlists and search all work offline. Only the optional lyrics lookup and the downloader go online, and only when you use them." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Playback, playlists and search all work offline. The lyrics lookup and the downloader go online only when you use them, and the update check is off until you agree to it." } },
       { "@type": "Question", "name": "Do I need an account to use Euterpe?",
         "acceptedAnswer": { "@type": "Answer", "text": "No. There's no sign-up for the free version or for Euterpe Pro. Pro unlocks with a licence key you paste into the app." } },
       { "@type": "Question", "name": "Does Euterpe collect data about what I listen to?",
         "acceptedAnswer": { "@type": "Answer", "text": "No. Euterpe has no analytics or telemetry. Your playlists and settings are stored on your PC." } },
       { "@type": "Question", "name": "Do lyrics work offline?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes, after the first time. Euterpe looks lyrics up once, saves them, and shows the saved copy from then on." } }
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes, once they are saved. When the download from this site finds lyrics that match the song, it saves them and shows the saved copy from then on. A best guess is labelled and looked up again next time. The Microsoft Store edition has no lyrics." } }
     ]
   }
   </script>
@@ -83,7 +83,7 @@
            width="1002" height="582"
            alt="Euterpe showing saved lyrics for the song that's playing, next to the playlist">
     </figure>
-    <p class="shot-caption">Lyrics are saved after the first lookup, so they keep working offline.</p>
+    <p class="shot-caption">Lyrics that match are saved, so they keep working offline.</p>
 
     <section>
       <h2>Your music shouldn't need a server</h2>
@@ -112,10 +112,11 @@
         <div class="card">
           <h3>Goes online only when you ask</h3>
           <ul>
-            <li>Looking up lyrics for a song the first time</li>
+            <li>Looking up lyrics for a song that has none saved</li>
             <li>The built-in downloader</li>
+            <li>A check for a new version once a day, if you turn it on</li>
           </ul>
-          <p class="muted">That's the full list. There's no analytics, no telemetry and no background update check.</p>
+          <p class="muted">That's the full list. There's no analytics and no telemetry, and the update check is off until you agree to it. This is the free download from this site; the Microsoft Store edition has no lyrics, downloader or update check and never goes online.</p>
         </div>
       </div>
     </section>
@@ -145,7 +146,7 @@
       <h2>Questions</h2>
       <details>
         <summary>Does Euterpe need an internet connection?</summary>
-        <p>No. Playback, playlists and search all work offline. Only the optional lyrics lookup and the downloader go online, and only when you use them.</p>
+        <p>No. Playback, playlists and search all work offline. The lyrics lookup and the downloader go online only when you use them, and the update check is off until you agree to it.</p>
       </details>
       <details>
         <summary>Do I need an account to use Euterpe?</summary>
@@ -157,7 +158,7 @@
       </details>
       <details>
         <summary>Do lyrics work offline?</summary>
-        <p>Yes, after the first time. Euterpe looks lyrics up once, saves them, and shows the saved copy from then on.</p>
+        <p>Yes, once they are saved. When the download from this site finds lyrics that match the song, it saves them and shows the saved copy from then on. A best guess is labelled and looked up again next time. The Microsoft Store edition has no lyrics.</p>
       </details>
     </section>
 
