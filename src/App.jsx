@@ -1058,7 +1058,7 @@ function App() {
             <div className="release-section-grid plans-grid">
               <article className="release-section-card plan-card">
                 <p className="eyebrow">Euterpe</p>
-                <h2 className="plan-price">Free</h2>
+                <h3 className="plan-price">Free</h3>
                 <p className="plan-note">No payment, no account, no time limit.</p>
                 <ul>
                   {freeFeatures.map((item) => (
@@ -1071,7 +1071,7 @@ function App() {
               </article>
               <article className="release-section-card plan-card plan-card-pro">
                 <p className="eyebrow">Euterpe Pro</p>
-                <h2 className="plan-price">{price} <span>once</span></h2>
+                <h3 className="plan-price">{price} <span>once</span></h3>
                 <p className="plan-note">Everything in Free, plus:</p>
                 <ul>
                   {proFeatures.map((item) => (

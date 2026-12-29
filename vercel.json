@@ -1,8 +1,26 @@
 {
   "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/privacy",
+      "destination": "/#privacy",
+      "permanent": false
+    },
+    {
+      "source": "/terms",
+      "destination": "/#terms",
+      "permanent": false
+    },
+    {
+      "source": "/releases",
+      "destination": "/#releases",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/pro",
       "destination": "/"
     }
   ],

@@ -26,6 +26,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* The sticky header would otherwise cover the top of a section reached by a link. */
+  scroll-padding-top: 90px;
 }
 
 body {
@@ -773,6 +775,7 @@ img {
 }
 
 .plan-price {
+  margin: 0;
   font-size: clamp(1.8rem, 3vw, 2.4rem);
   letter-spacing: -0.02em;
 }
@@ -1316,7 +1319,8 @@ img {
 
 .checkout-form input:focus,
 .checkout-form select:focus {
-  outline: none;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
   border-color: var(--gold-line);
 }
 
