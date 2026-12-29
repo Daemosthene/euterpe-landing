@@ -140,7 +140,7 @@ const proFeatures = [
   'Mini player that stays on top',
   'Six themes and accent colours, including one taken from the cover art',
   'Smart playlists and listening stats',
-  'Tag editing, rename from tags and a cover art generator'
+  'Tag editing, title clean-up, and generated cover art that moves with the beat'
 ];
 
 const keyboardShortcuts = [
@@ -172,6 +172,27 @@ const releaseHighlights = [
 ];
 
 const releaseSections = [
+  {
+    title: 'New in 1.2.0',
+    items: [
+      'Clean titles: song names are shown without "(Official Video)", "[HD]", video ids and the like. Only what you see changes, and the switch is above the song list',
+      'Listening stats, sound, appearance, tags, cover art, smart playlists, renaming and keyboard shortcuts open in place of the song list instead of in windows of their own. The back button or Esc returns to your songs',
+      'Music and shortcuts keep working beside them, also while covers or tags are being saved',
+      'The playing song\'s cover is a true square with nothing cut off',
+      'Messages are a line in the top bar, with an Undo you can click',
+      'When some songs couldn\'t be changed or moved, the full list is shown'
+    ]
+  },
+  {
+    title: 'New for Pro in 1.2.0',
+    items: [
+      'Generated cover art is new: eleven very different looks, and "Surprise me" picks one for each album or song',
+      'Generated covers move with the beat, and come to rest when you pause. Choose how much, or switch it off, under Cover motion on the Appearance page. Covers made before 1.2.0 move once they are generated again',
+      'Clean up titles changes the files\' title tags and names, with a preview to pick from',
+      'Equalizer: larger sliders on the curve they make, "Custom" brings back your own settings, and a double-click sets a band to 0',
+      'Listening stats rank your top songs, artists and albums, with covers, and count songs as you play them'
+    ]
+  },
   {
     title: 'Fixed in 1.1.4',
     items: [
@@ -371,7 +392,8 @@ const privacySections = [
       'The Microsoft Store edition plays music from folders you choose. It has no lyrics lookup, no downloader and no update check, and it does not connect to the internet.',
       'It does not collect, store, or share any personal information with us. It has no account, analytics, advertising, or tracking.',
       'Your playlists and settings are stored in the .euterpe folder in your Windows user profile. Uninstalling the app leaves that folder in place; delete it to remove your playlists and settings too.',
-      'Purchases, refunds, and receipts are handled by Microsoft under its own privacy policy. We never see your payment details.'
+      'Purchases, refunds, and receipts for the app are handled by Microsoft under its own privacy policy. We never see your payment details.',
+      'Euterpe Pro is an optional extra bought on this site and paid through Stripe. The sections above about purchases and licence keys apply to it.'
     ]
   },
   {
@@ -763,8 +785,8 @@ function App() {
                 <p className="eyebrow">Release notes</p>
                 <h1>Euterpe v{appVersion}</h1>
                 <p>
-                  1.1.4 repairs four keyboard shortcuts. 1.1.3 was a stability release: Euterpe was tested with damaged files, missing drives and random use, and
-                  what broke was fixed. It also added full keyboard use. These notes are for the Windows download from this
+                  1.2.0 brings everything into one window: stats, sound, tags and settings open in place of the song list. Song titles are
+                  cleaner, and with Pro, generated covers move with the music. These notes are for the Windows download from this
                   site; the Microsoft Store edition is updated separately, through the Store.
                 </p>
                 <div className="hero-actions release-actions">
@@ -781,7 +803,7 @@ function App() {
                 <div className="release-summary-card">
                   <span>Version</span>
                   <strong>{appVersion}</strong>
-                  <p>Released {appReleaseDate}, with everything from 1.1.3, 1.1.2, 1.1.1 and 1.1.0 below.</p>
+                  <p>Released {appReleaseDate}, with everything from 1.1.4, 1.1.3, 1.1.2, 1.1.1 and 1.1.0 below.</p>
                 </div>
                 <div className="release-summary-card muted">
                   <span>Requirements</span>
