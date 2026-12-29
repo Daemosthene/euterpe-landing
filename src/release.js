@@ -7,9 +7,9 @@ export const releaseDate = '2026-12-29';
 // come first under "What's new" on the release notes page.
 export const updateNotes = [
   'Stats, sound, tags, covers and settings open in place of the song list instead of in windows of their own',
-  'Clean titles: song names are shown without "(Official Video)", "[HD]" and the like',
-  'Pro: new cover art in eleven looks, which moves with the beat of the song',
-  'Pro: a larger equalizer, and ranked listening stats with covers'
+  'Song names are shown without "(Official Video)", "[HD]" and the like',
+  'New cover art in eleven looks (Pro), which moves with the beat of the song',
+  'A larger equalizer, and ranked listening stats with covers (Pro)'
 ];
 
 export const versionFile = { version: appVersion, date: releaseDate, notes: updateNotes };
