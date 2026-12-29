@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { loadStripe } from '@stripe/stripe-js';
+// The "pure" build adds Stripe's script to the page only when loadStripe is called.
+import { loadStripe } from '@stripe/stripe-js/pure';
 import Aurora from './blocks/Backgrounds/Aurora/Aurora';
 import './App.css';
 
@@ -30,7 +31,17 @@ const screenshotSrcSet = (name) =>
   `/screenshots/${name}.webp ${screenshotWidth}w, /screenshots/${name}@2x.webp ${screenshotWidth * 2}w, ` +
   `/screenshots/${name}@3x.webp ${screenshotWidth * 3}w`;
 const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
+// Stripe's script sets cookies, so it is loaded when someone starts checkout, never while they browse.
+let stripePromise = null;
+function getStripe() {
+  if (!stripePromise) {
+    stripePromise = loadStripe(stripePublishableKey).catch((error) => {
+      stripePromise = null; // let the next click try again
+      throw error;
+    });
+  }
+  return stripePromise;
+}
 
 const heroBenefits = [
   { icon: 'library', label: 'Local library first' },
@@ -1364,7 +1375,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
       return;
     }
 
-    if (!stripePromise) {
+    if (!stripePublishableKey) {
       setCheckoutError('Stripe is not configured. Add VITE_STRIPE_PUBLISHABLE_KEY and redeploy.');
       return;
     }
@@ -1375,6 +1386,9 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
         embeddedCheckoutRef.current.destroy();
         embeddedCheckoutRef.current = null;
       }
+
+      const stripeLoading = getStripe();
+      stripeLoading.catch(() => {}); // reported below, unless creating the session fails first
 
       const response = await fetch('/api/create-checkout-session', {
         method: 'POST',
@@ -1389,7 +1403,7 @@ function CheckoutPage({ checkoutRoute, releaseNotesRoute, privacyRoute, termsRou
         throw new Error(result.error || 'Could not start checkout session.');
       }
 
-      const stripe = await stripePromise;
+      const stripe = await stripeLoading;
       if (!stripe) {
         throw new Error('Stripe failed to initialize.');
       }
